@@ -53,9 +53,14 @@ class CustomMainMenuView extends WatchUi.View {
     private var _chipScroll as Number = 0;
     private var _width as Number = 0;
     private var _height as Number = 0;
+    // Last-played order of each game (parallel to Games.KEYS). Read once per
+    // refresh: sorting would otherwise hit storage on every comparison, which made
+    // startup slow.
+    private var _played as Array<Number> = [];
 
     function initialize() {
         View.initialize();
+        refreshPlayed();
         var labelIds = Games.labels();
         var touch = System.getDeviceSettings().isTouchScreen;
         for (var i = 0; i < labelIds.size(); i++) {
@@ -100,9 +105,16 @@ class CustomMainMenuView extends WatchUi.View {
     }
 
     // Game indices double as priorities: a lower index comes earlier.
+    private function refreshPlayed() as Void {
+        _played = [] as Array<Number>;
+        for (var i = 0; i < Games.KEYS.size(); i++) {
+            _played.add(HighScores.getPlayedOrder(Games.KEYS[i]));
+        }
+    }
+
     private function comesAfter(left as Number, right as Number) as Boolean {
-        var leftRecent = HighScores.getPlayedOrder(Games.KEYS[left]);
-        var rightRecent = HighScores.getPlayedOrder(Games.KEYS[right]);
+        var leftRecent = _played[left];
+        var rightRecent = _played[right];
         if (leftRecent != rightRecent) {
             return leftRecent < rightRecent;
         }
@@ -111,7 +123,7 @@ class CustomMainMenuView extends WatchUi.View {
 
     private function hasRecent() as Boolean {
         for (var i = 0; i < _allItems.size(); i++) {
-            if (HighScores.getPlayedOrder(Games.KEYS[_allItems[i]]) > 0) {
+            if (_played[_allItems[i]] > 0) {
                 return true;
             }
         }
@@ -123,9 +135,9 @@ class CustomMainMenuView extends WatchUi.View {
         var i = 1;
         while (i < list.size()) {
             var current = list[i];
-            var currentOrder = HighScores.getPlayedOrder(Games.KEYS[current]);
+            var currentOrder = _played[current];
             var j = i - 1;
-            while (j >= 0 && HighScores.getPlayedOrder(Games.KEYS[list[j]]) < currentOrder) {
+            while (j >= 0 && _played[list[j]] < currentOrder) {
                 list[j + 1] = list[j];
                 j--;
             }
@@ -147,7 +159,7 @@ class CustomMainMenuView extends WatchUi.View {
             if (filter == FILTER_ALL) {
                 list.add(game);
             } else if (filter == FILTER_RECENT) {
-                if (HighScores.getPlayedOrder(Games.KEYS[game]) > 0) {
+                if (_played[game] > 0) {
                     list.add(game);
                 }
             } else if (Games.CATEGORIES[game] == filter) {
@@ -167,6 +179,7 @@ class CustomMainMenuView extends WatchUi.View {
             return;
         }
         _chip = chip;
+        refreshPlayed();
         rebuildItems();
         ensureChipVisible();
         WatchUi.requestUpdate();
