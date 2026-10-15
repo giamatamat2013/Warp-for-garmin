@@ -461,7 +461,7 @@ class CustomMainMenuView extends WatchUi.View {
         var iconY = rowTop + 6;
         GameIcons.draw(dc, item, iconX, iconY, iconColor);
 
-        if (NEW_GAMES.indexOf(Games.IDS[item]) >= 0) {
+        if (Games.NEW_GAMES.indexOf(Games.IDS[item]) >= 0) {
             dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(tileX + tileWidth - 3, rowTop + 4, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.badge_new) as String, Graphics.TEXT_JUSTIFY_RIGHT);
         }
