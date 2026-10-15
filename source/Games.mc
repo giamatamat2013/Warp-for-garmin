@@ -28,6 +28,14 @@ module Games {
     (:noBigGames)
     const HAS_BIG_GAMES = false;
 
+    // Whether this build includes the :gyroGames-annotated games (Tilt Maze, Balance
+    // Ball), which are steered by tilting the watch. False on devices without a
+    // gyroscope; see monkey.jungle.
+    (:gyroGames)
+    const HAS_GYRO_GAMES = true;
+    (:noGyroGames)
+    const HAS_GYRO_GAMES = false;
+
     const IDS = [:item_draw, :item_breakout, :item_memorymatch, :item_invaders, :item_whack,
         :item_racing, :item_gravityflip, :item_asteroid, :item_bowling, :item_connect4,
         :item_dvd, :item_tetris, :item_2048, :item_minesweeper, :item_wordrush, :item_flappy, :item_dino,

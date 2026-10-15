@@ -38,6 +38,8 @@ class CustomMainMenuView extends WatchUi.View {
     private const HEAVY_GAMES = [:item_bowling, :item_invaders];
     // Kept in sync with the (:bigGames) annotation - see Games.HAS_BIG_GAMES.
     private const BIG_GAMES = [:item_chess, :item_checkers];
+    // Kept in sync with the (:gyroGames) annotation - see Games.HAS_GYRO_GAMES.
+    private const GYRO_GAMES = [:item_tiltmaze, :item_balanceball];
 
     private var _allItems as Array<Number> = [];  // every game available on this device, default order
     private var _items as Array<Number> = [];     // indices into Games for the current category, in display order
@@ -60,7 +62,8 @@ class CustomMainMenuView extends WatchUi.View {
             _labels.add(WatchUi.loadResource(labelIds[i]) as String);
             if ((touch || TOUCH_ONLY_GAMES.indexOf(Games.IDS[i]) < 0) &&
                 (Games.HAS_HEAVY_GAMES || HEAVY_GAMES.indexOf(Games.IDS[i]) < 0) &&
-                (Games.HAS_BIG_GAMES || BIG_GAMES.indexOf(Games.IDS[i]) < 0)) {
+                (Games.HAS_BIG_GAMES || BIG_GAMES.indexOf(Games.IDS[i]) < 0) &&
+                (Games.HAS_GYRO_GAMES || GYRO_GAMES.indexOf(Games.IDS[i]) < 0)) {
                 _allItems.add(i);
             }
         }

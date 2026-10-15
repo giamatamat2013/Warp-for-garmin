@@ -27,6 +27,9 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         if (selectBigGame(id)) {
             return;
         }
+        if (selectGyroGame(id)) {
+            return;
+        }
         if (id == :item_dvd) {
             var view = new DvdView();
             WatchUi.pushView(view, new DvdDelegate(view), WatchUi.SLIDE_LEFT);
@@ -42,9 +45,6 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_dino) {
             var view = new DinoView();
             WatchUi.pushView(view, new DinoDelegate(view), WatchUi.SLIDE_LEFT);
-        } else if (id == :item_balanceball) {
-            var view = new BalanceBallView();
-            WatchUi.pushView(view, new BalanceBallDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_racing) {
             var view = new RacingView();
             WatchUi.pushView(view, new RacingDelegate(view), WatchUi.SLIDE_LEFT);
@@ -54,9 +54,6 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_gravityflip) {
             var view = new GravityFlipView();
             WatchUi.pushView(view, new GravityFlipDelegate(view), WatchUi.SLIDE_LEFT);
-        } else if (id == :item_tiltmaze) {
-            var view = new TiltMazeView();
-            WatchUi.pushView(view, new TiltMazeDelegate(view), WatchUi.SLIDE_LEFT);
         }
     }
 
@@ -100,6 +97,27 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
 
     (:noBigGames)
     private function selectBigGame(id as Symbol) as Boolean {
+        return false;
+    }
+
+    // Games in Games.HAS_GYRO_GAMES (Tilt Maze, Balance Ball): their code is left
+    // out on devices without a gyroscope (see monkey.jungle).
+    (:gyroGames)
+    private function selectGyroGame(id as Symbol) as Boolean {
+        if (id == :item_balanceball) {
+            var view = new BalanceBallView();
+            WatchUi.pushView(view, new BalanceBallDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_tiltmaze) {
+            var view = new TiltMazeView();
+            WatchUi.pushView(view, new TiltMazeDelegate(view), WatchUi.SLIDE_LEFT);
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    (:noGyroGames)
+    private function selectGyroGame(id as Symbol) as Boolean {
         return false;
     }
 

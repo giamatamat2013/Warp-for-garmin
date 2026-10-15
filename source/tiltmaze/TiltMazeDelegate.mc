@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-(:extendedCode)
+(:gyroGames :extendedCode)
 class TiltMazeDelegate extends WatchUi.BehaviorDelegate {
 
     private var _view as TiltMazeView;
