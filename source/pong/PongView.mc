@@ -29,7 +29,7 @@ class PongView extends WatchUi.View {
     // When a miss is rolled, the AI stops tracking the ball entirely and
     // beelines for the far edge of the court instead — an aim-error offset
     // on the real target kept getting absorbed by clampToPlayfield whenever
-    // the ball was already near a wall (common, given deflectBall's steep
+    // the ball was already near a wall (common, given the steep paddle
     // angles), so this actively flees rather than just aiming badly.
     private var _aiMissActive as Boolean = false;
     private var _aiFleeTarget as Float = 0.0;
@@ -180,17 +180,23 @@ class PongView extends WatchUi.View {
         _ballVelY = (Math.rand() % 2 == 0) ? speed * angleFactor : -speed * angleFactor;
     }
 
-    // Nudges the ball's vertical velocity by a small random amount on every
-    // paddle hit, clamped so it never goes fully flat or fully vertical.
-    private function deflectBall() as Void {
-        _ballVelY += randomFloat(-0.9, 0.9);
-        var maxVelY = _ballVelX.abs() * 1.3;
-        var minVelY = _ballVelX.abs() * 0.2;
-        if (_ballVelY.abs() > maxVelY) {
-            _ballVelY = (_ballVelY > 0) ? maxVelY : -maxVelY;
-        } else if (_ballVelY.abs() < minVelY) {
-            _ballVelY = (_ballVelY >= 0) ? minVelY : -minVelY;
+    // Bounces the ball off a paddle. Where it hits sets the angle: the centre
+    // sends it straight back and the edges send it out at the steepest angle.
+    // Capped at 0.75 of the ball's speed so it never runs up the court edge to
+    // edge, and the total speed stays the same.
+    private function bounceFromPaddle(paddleY as Float) as Void {
+        var speed = Math.sqrt(_ballVelX * _ballVelX + _ballVelY * _ballVelY);
+        var offset = (_ballY - paddleY) / (PADDLE_HEIGHT / 2.0);
+        if (offset > 1.0) {
+            offset = 1.0;
+        } else if (offset < -1.0) {
+            offset = -1.0;
         }
+        var vy = offset * speed * 0.75 + randomFloat(-0.15, 0.15);
+        var rest = speed * speed - vy * vy;
+        var vxMag = (rest > 0.0) ? Math.sqrt(rest) : 0.0;
+        _ballVelX = (_ballVelX > 0) ? -vxMag : vxMag;
+        _ballVelY = vy;
     }
 
     private function updateGame() as Void {
@@ -233,7 +239,7 @@ class PongView extends WatchUi.View {
         // AI paddle only re-reads the ball's position every _aiReactionTicks
         // ticks, then walks toward that (possibly stale) target in between.
         // A ball that keeps bouncing off the top/bottom walls (common given
-        // deflectBall's steep angles) easily moves somewhere else entirely
+        // steep paddle bounces) easily moves somewhere else entirely
         // during a long reaction gap, so a slow-reacting AI genuinely
         // misjudges instead of always eventually converging on the truth.
         _aiTickCounter += 1;
@@ -252,16 +258,14 @@ class PongView extends WatchUi.View {
         // AI paddle (left) collision
         if (_ballX <= PADDLE_MARGIN + PADDLE_WIDTH && _ballVelX < 0) {
             if (_ballY >= _aiY - half && _ballY <= _aiY + half) {
-                _ballVelX = -_ballVelX;
-                deflectBall();
+                bounceFromPaddle(_aiY);
             }
         }
 
         // Player paddle (right) collision
         if (_ballX >= _playerX - PADDLE_WIDTH / 2.0 && _ballVelX > 0) {
             if (_ballY >= _playerY - half && _ballY <= _playerY + half) {
-                _ballVelX = -_ballVelX;
-                deflectBall();
+                bounceFromPaddle(_playerY);
             }
         }
 
