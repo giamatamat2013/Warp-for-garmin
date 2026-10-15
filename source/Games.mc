@@ -41,22 +41,6 @@ module Games {
         "tiltmaze", "slidepuzzle", "pong", "snake", "simon",
         "balanceball", "reversi", "checkers", "chess", "tictactoe"];
 
-    // Main-menu categories, parallel to IDS (see CustomMainMenuView's chip row).
-    // Draw is filed under Puzzle as the closest fit; move it if that's wrong.
-    const CAT_ARCADE = 0;
-    const CAT_PUZZLE = 1;
-    const CAT_BOARD = 2;
-    const CAT_SPORT = 3;
-    const CATEGORIES = [CAT_PUZZLE, CAT_ARCADE, CAT_PUZZLE, CAT_ARCADE, CAT_ARCADE,
-        CAT_SPORT, CAT_ARCADE, CAT_ARCADE, CAT_SPORT, CAT_BOARD,
-        CAT_ARCADE, CAT_PUZZLE, CAT_PUZZLE, CAT_PUZZLE, CAT_PUZZLE, CAT_ARCADE, CAT_ARCADE,
-        CAT_PUZZLE, CAT_PUZZLE, CAT_SPORT, CAT_ARCADE, CAT_PUZZLE,
-        CAT_SPORT, CAT_BOARD, CAT_BOARD, CAT_BOARD, CAT_BOARD];
-
-    // Games added in the latest update; they get a "NEW" badge in the menu.
-    // Add an id when a game ships and remove it in the next update.
-    const NEW_GAMES = [] as Array<Symbol>;
-
     function labels() as Array<ResourceId> {
         return [Rez.Strings.game_draw, Rez.Strings.game_breakout, Rez.Strings.game_memorymatch,
             Rez.Strings.game_invaders, Rez.Strings.game_whack, Rez.Strings.game_racing,
