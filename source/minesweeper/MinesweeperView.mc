@@ -20,6 +20,7 @@ class MinesweeperView extends WatchUi.View {
 
     private var _mines as Array<Boolean>;
     private var _revealed as Array<Boolean>;
+    private var _flags as Array<Boolean>;
     private var _counts as Array<Number>;
     private var _minesPlaced as Boolean = false;
     private var _mineCount as Number = 0;
@@ -34,6 +35,7 @@ class MinesweeperView extends WatchUi.View {
         View.initialize();
         _mines = [];
         _revealed = [];
+        _flags = [];
         _counts = [];
         _bestMs = HighScores.getRaw(HIGH_SCORE_KEY);
         resetCells();
@@ -43,11 +45,13 @@ class MinesweeperView extends WatchUi.View {
         var total = _gridSize * _gridSize;
         _mines = [] as Array<Boolean>;
         _revealed = [] as Array<Boolean>;
+        _flags = [] as Array<Boolean>;
         _counts = [] as Array<Number>;
         var i = 0;
         while (i < total) {
             _mines.add(false);
             _revealed.add(false);
+            _flags.add(false);
             _counts.add(0);
             i++;
         }
@@ -85,21 +89,40 @@ class MinesweeperView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    // Index of the cell under screen point (x, y), or -1 outside the board.
+    private function cellAt(x as Number, y as Number) as Number {
+        if (x < _boardLeft || y < _boardTop) {
+            return -1;
+        }
+        var col = (x - _boardLeft) / _cellSize;
+        var row = (y - _boardTop) / _cellSize;
+        if (col < 0 || col >= _gridSize || row < 0 || row >= _gridSize) {
+            return -1;
+        }
+        return row * _gridSize + col;
+    }
+
+    // Hold: place or remove a flag on a hidden cell. Flagged cells ignore taps,
+    // so a flag can't be opened by accident.
+    function toggleFlag(x as Number, y as Number) as Void {
+        if (_gameOver) {
+            return;
+        }
+        var idx = cellAt(x, y);
+        if (idx < 0 || _revealed[idx]) {
+            return;
+        }
+        _flags[idx] = !_flags[idx];
+        WatchUi.requestUpdate();
+    }
+
     function handleTap(x as Number, y as Number) as Void {
         if (_gameOver) {
             resetGame();
             return;
         }
-        if (x < _boardLeft || y < _boardTop) {
-            return;
-        }
-        var col = (x - _boardLeft) / _cellSize;
-        var row = (y - _boardTop) / _cellSize;
-        if (col < 0 || col >= _gridSize || row < 0 || row >= _gridSize) {
-            return;
-        }
-        var idx = row * _gridSize + col;
-        if (_revealed[idx]) {
+        var idx = cellAt(x, y);
+        if (idx < 0 || _revealed[idx] || _flags[idx]) {
             return;
         }
 
@@ -277,7 +300,7 @@ class MinesweeperView extends WatchUi.View {
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = "Tap to play";
+        var label = "Hold a cell to flag";
         if (_gameOver) {
             if (_won) {
                 label = "Cleared! Time: " + (_elapsedMs / 1000).toString() + "s";
@@ -299,6 +322,19 @@ class MinesweeperView extends WatchUi.View {
         }
     }
 
+    // A red pennant on a pole, with a base, drawn inside the cell at (x, y).
+    private function drawFlag(dc as Dc, x as Number, y as Number) as Void {
+        var s = _cellSize;
+        var poleX = x + s * 38 / 100;
+        var poleTop = y + s * 18 / 100;
+        var poleBottom = y + s * 80 / 100;
+        dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[poleX, poleTop], [x + s * 78 / 100, y + s * 36 / 100], [poleX, y + s * 54 / 100]]);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(poleX - 1, poleTop, 2, poleBottom - poleTop);
+        dc.fillRectangle(x + s * 25 / 100, poleBottom, s * 50 / 100, 2);
+    }
+
     private function drawCell(dc as Dc, row as Number, col as Number) as Void {
         var idx = row * _gridSize + col;
         var x = _boardLeft + col * _cellSize;
@@ -307,6 +343,9 @@ class MinesweeperView extends WatchUi.View {
         if (!_revealed[idx]) {
             dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_DK_GRAY);
             dc.fillRectangle(x + 1, y + 1, _cellSize - 1, _cellSize - 1);
+            if (_flags[idx]) {
+                drawFlag(dc, x, y);
+            }
             return;
         }
 
