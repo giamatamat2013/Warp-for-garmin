@@ -41,8 +41,10 @@ module GameIcons {
         "r22@@rD2@@r2D@@rDD@@L5:>:LG:P:L5L>LLGLPL",  // wordrush
         "R308<R3I8<CIA6P3O?UAOD",  // flappy
         "R7;?<RC399R9G49RBG49P37=1;7B",  // dino
+        "C885CJ>4R4LN6",  // catch
         "r33NNL3=F=L?=?HL?HRHC983",  // tiltmaze
         "Q22@@2QD2@@2Q2D@@2",  // slidepuzzle
+        "R22::r>2::RJ2::r2>::R>>::rJ>::R2J::r>J::RJJ::",  // lightsout
         "R2;5?RN;5?CCC3",  // pong
         "Q0G662Q9G662Q9;662QB;662QBG662QMG662CR:3",  // snake
         "C<<5CJ<5C<J5CJJ5",  // simon

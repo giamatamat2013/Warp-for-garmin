@@ -54,6 +54,12 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_gravityflip) {
             var view = new GravityFlipView();
             WatchUi.pushView(view, new GravityFlipDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_catch) {
+            var view = new CatchView();
+            WatchUi.pushView(view, new CatchDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_lightsout) {
+            var view = new LightsOutView();
+            WatchUi.pushView(view, new LightsOutDelegate(view), WatchUi.SLIDE_LEFT);
         }
     }
 

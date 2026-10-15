@@ -10,6 +10,7 @@
     <string id="game_tictactoe">Tic-Tac-Toe</string>
     <string id="game_simon">Simon</string>
     <string id="game_dino">Dino Runner</string>
+    <string id="game_catch">Catch</string>
     <string id="game_tetris">Tetris</string>
     <string id="game_balanceball">Balance Ball</string>
     <string id="game_invaders">Space Invaders</string>
@@ -25,6 +26,7 @@
     <string id="game_connect4">Connect Four</string>
     <string id="game_minesweeper">Minesweeper</string>
     <string id="game_slidepuzzle">15 Puzzle</string>
+    <string id="game_lightsout">Lights Out</string>
     <string id="game_reversi">Reversi</string>
     <string id="game_checkers">Checkers</string>
     <string id="game_chess">Chess</string>
