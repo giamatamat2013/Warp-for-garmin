@@ -221,8 +221,7 @@ class RacingView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
-            dc.drawText(_width / 2, _height / 2 - 10, Graphics.FONT_SMALL, "Crashed!", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(_width / 2, _height / 2 + 10, Graphics.FONT_TINY, "Score: " + _score.toString() + "  Best: " + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            TextStack.draw(dc, _width / 2, _height / 2, ["Crashed!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
         } else {
             dc.drawText(_width / 2, 2, Graphics.FONT_TINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         }

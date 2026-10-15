@@ -138,10 +138,9 @@ class InvadersView extends WatchUi.View {
 
     function setCannonCenterX(cx as Number) as Void {
         var x = cx - CANNON_W / 2.0;
-        var minX = 6.0;
-        var maxX = (_width - CANNON_W - 6).toFloat();
-        if (x < minX) { x = minX; }
-        if (x > maxX) { x = maxX; }
+        var range = BoardMetrics.xRangeAt(_width, _height, _cannonY + CANNON_H, CANNON_W * 1.0, 6.0);
+        if (x < range[0]) { x = range[0]; }
+        if (x > range[1]) { x = range[1]; }
         _cannonX = x;
     }
 
@@ -458,8 +457,7 @@ class InvadersView extends WatchUi.View {
         // Game Over overlay
         if (_gameOver) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(_width / 2, _height / 2 - 10, Graphics.FONT_SMALL, "Game Over", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(_width / 2, _height / 2 + 10, Graphics.FONT_TINY, "Score: " + _score.toString() + "  Best: " + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
         }
     }
 

@@ -79,10 +79,9 @@ class AsteroidView extends WatchUi.View {
 
     function setShipCenterX(cx as Number) as Void {
         var x = cx - SHIP_W / 2.0;
-        var minX = 8.0;
-        var maxX = (_width - SHIP_W - 8).toFloat();
-        if (x < minX) { x = minX; }
-        if (x > maxX) { x = maxX; }
+        var range = BoardMetrics.xRangeAt(_width, _height, _shipY + SHIP_H, SHIP_W * 1.0, 8.0);
+        if (x < range[0]) { x = range[0]; }
+        if (x > range[1]) { x = range[1]; }
         _shipX = x;
     }
 
@@ -228,8 +227,7 @@ class AsteroidView extends WatchUi.View {
         // HUD / Game Over
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
-            dc.drawText(_width / 2, _height / 2 - 10, Graphics.FONT_SMALL, "Destroyed!", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(_width / 2, _height / 2 + 10, Graphics.FONT_TINY, "Score: " + _score.toString() + "  Best: " + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            TextStack.draw(dc, _width / 2, _height / 2, ["Destroyed!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
         } else {
             dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, "Score:" + _score.toString() + "  Best:" + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         }

@@ -278,8 +278,7 @@ class WordRushView extends WatchUi.View {
             dc.fillRectangle(15, (_height * 0.35).toNumber(), _width - 30, 60);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawRectangle(15, (_height * 0.35).toNumber(), _width - 30, 60);
-            dc.drawText(_width / 2, _height / 2 - 12, Graphics.FONT_SMALL, "Time's Up!", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(_width / 2, _height / 2 + 10, Graphics.FONT_XTINY, "Score: " + _score.toString() + "  Best: " + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            TextStack.draw(dc, _width / 2, _height / 2, ["Time's Up!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_XTINY], 6);
         }
     }
 

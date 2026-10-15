@@ -178,8 +178,7 @@ class WhackView extends WatchUi.View {
 
         if (!_roundActive) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(_width / 2, _height / 2 - 10, Graphics.FONT_SMALL, "Time's Up!", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(_width / 2, _height / 2 + 10, Graphics.FONT_TINY, "Score: " + _score.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            TextStack.draw(dc, _width / 2, _height / 2, ["Time's Up!", "Score: " + _score.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
         }
     }
 
