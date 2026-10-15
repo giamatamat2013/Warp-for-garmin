@@ -160,6 +160,16 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
         var coords = clickEvent.getCoordinates();
+        if (_view.isChipArea(coords[1])) {
+            var chip = _view.chipAt(coords[0]);
+            if (chip >= 0) {
+                var randomGame = _view.tapChip(chip);
+                if (randomGame != null) {
+                    select(randomGame);
+                }
+            }
+            return true;
+        }
         var row = _view.rowAt(coords[0], coords[1]);
         if (row >= 0) {
             _view.setSelected(row);
@@ -184,18 +194,18 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
         var key = keyEvent.getKey();
         if (key == WatchUi.KEY_UP) {
-            // Steps one tile at a time (not a row of 2) so devices with only
-            // UP/DOWN buttons - no LEFT/RIGHT - can still reach the right
-            // column instead of being stuck in the left one forever.
-            _view.moveSelection(-1);
+            _view.moveUp();
         } else if (key == WatchUi.KEY_DOWN) {
-            _view.moveSelection(1);
+            _view.moveDown();
         } else if (key == WatchUi.KEY_LEFT) {
-            _view.moveSelection(-1);
+            _view.moveLeft();
         } else if (key == WatchUi.KEY_RIGHT) {
-            _view.moveSelection(1);
+            _view.moveRight();
         } else if (key == WatchUi.KEY_ENTER) {
-            select(_view.idAt(_view.selectedIndex()));
+            var id = _view.activate();
+            if (id != null) {
+                select(id);
+            }
         } else {
             return false;
         }

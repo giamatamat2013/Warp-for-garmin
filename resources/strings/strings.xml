@@ -98,4 +98,13 @@
     <string id="color_dk_blue">Dark Blue</string>
     <string id="color_purple">Purple</string>
     <string id="color_pink">Pink</string>
+    <string id="cat_recent">Recent</string>
+    <string id="cat_arcade">Arcade</string>
+    <string id="cat_puzzle">Puzzle</string>
+    <string id="cat_board">Board</string>
+    <string id="cat_sport">Sport</string>
+    <string id="cat_all">All</string>
+    <string id="cat_random">Random</string>
+    <string id="badge_new">NEW</string>
+    <string id="menu_empty_recent">Play a game and it shows up here</string>
 </strings>
