@@ -25,9 +25,9 @@ class RacingDelegate extends WatchUi.BehaviorDelegate {
 
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
         var key = keyEvent.getKey();
-        if (key == WatchUi.KEY_LEFT) {
+        if (key == WatchUi.KEY_LEFT || key == WatchUi.KEY_UP) {
             _view.moveLane(-1);
-        } else if (key == WatchUi.KEY_RIGHT) {
+        } else if (key == WatchUi.KEY_RIGHT || key == WatchUi.KEY_DOWN) {
             _view.moveLane(1);
         } else {
             return false;
