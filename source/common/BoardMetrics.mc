@@ -20,4 +20,22 @@ module BoardMetrics {
         return minDim - marginPx;
     }
 
+    // Allowed range [min, max] for the left edge of an object w wide whose bottom
+    // sits at bottomY, keeping margin px from the edge. On a round display the
+    // edges narrow toward the top and bottom, so the range follows the circle's
+    // chord at bottomY (the narrowest part of the object); rectangular screens
+    // keep the full width.
+    function xRangeAt(width as Number, height as Number, bottomY as Float, w as Float, margin as Float) as Array<Float> {
+        var minX = margin;
+        var maxX = width - w - margin;
+        if (isRoundScreen()) {
+            var r = width / 2.0;
+            var dy = bottomY - height / 2.0;
+            var halfChord = (r * r - dy * dy > 0.0) ? Math.sqrt(r * r - dy * dy) : 0.0;
+            minX = r - halfChord + margin;
+            maxX = r + halfChord - w - margin;
+        }
+        return [minX, maxX];
+    }
+
 }
