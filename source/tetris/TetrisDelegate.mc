@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class TetrisDelegate extends WatchUi.BehaviorDelegate {
 
     private var _view as TetrisView;

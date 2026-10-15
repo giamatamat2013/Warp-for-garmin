@@ -79,6 +79,11 @@ class BowlingView extends WatchUi.View {
 
     private var _timer as Timer.Timer?;
 
+    // Button aiming: LEFT/RIGHT turn the throw, UP/DOWN change its strength.
+    private var _buttonMode as Boolean = false;
+    private var _buttonAngle as Float = 0.0;
+    private var _buttonPull as Float = 45.0;
+
     function initialize() {
         View.initialize();
         _pinX = [];
@@ -269,6 +274,48 @@ class BowlingView extends WatchUi.View {
     // the ball travels that same way, it doesn't reverse like a slingshot.
     // The two are independent, so running out of screen to pull across
     // never caps how hard the throw can be.
+    // Buttons: LEFT/RIGHT turn the throw; the guide line and meter show the result.
+    function turnAim(delta as Float) as Void {
+        if (_gameOver || _ballMoving) {
+            return;
+        }
+        _buttonMode = true;
+        _buttonAngle += delta;
+        if (_buttonAngle < -0.6) {
+            _buttonAngle = -0.6;
+        } else if (_buttonAngle > 0.6) {
+            _buttonAngle = 0.6;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    // Buttons: UP/DOWN change the strength of the throw.
+    function changePull(delta as Float) as Void {
+        if (_gameOver || _ballMoving) {
+            return;
+        }
+        _buttonMode = true;
+        _buttonPull += delta;
+        if (_buttonPull < MIN_PULL) {
+            _buttonPull = MIN_PULL;
+        } else if (_buttonPull > MAX_PULL) {
+            _buttonPull = MAX_PULL;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    // Buttons: ENTER throws along the current angle with the current strength.
+    function throwBall() as Void {
+        if (_gameOver || _ballMoving) {
+            return;
+        }
+        _aimPower = _buttonPull;
+        _aimFarX = (_ballStartX + Math.sin(_buttonAngle) * 100.0).toNumber();
+        _aimFarY = (_ballStartY - Math.cos(_buttonAngle) * 100.0).toNumber();
+        launchBall();
+        WatchUi.requestUpdate();
+    }
+
     function releaseAim(x as Number, y as Number) as Void {
         if (!_aiming) {
             return;
@@ -276,7 +323,10 @@ class BowlingView extends WatchUi.View {
         _aiming = false;
         addAimTravel(x, y);
         trackFarthest(x, y);
+        launchBall();
+    }
 
+    private function launchBall() as Void {
         var pull = _aimPower;
         if (pull < MIN_PULL) {
             return;
@@ -549,11 +599,11 @@ class BowlingView extends WatchUi.View {
     // Lets the player see their pull building even after their finger hits
     // the bezel and stops moving net-outward, since power keeps accumulating
     // from wiggling in place (see _aimPower).
-    private function drawPowerMeter(dc as Dc) as Void {
+    private function drawPowerMeter(dc as Dc, pull as Float) as Void {
         var barW = _width - 20;
         var barX = 10;
         var barY = _height - 14;
-        var frac = _aimPower / MAX_PULL;
+        var frac = pull / MAX_PULL;
         if (frac > 1.0) {
             frac = 1.0;
         }
@@ -580,7 +630,13 @@ class BowlingView extends WatchUi.View {
         if (_aiming) {
             dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
             dc.drawLine(_ballStartX.toNumber(), _ballStartY.toNumber(), _aimCurX, _aimCurY);
-            drawPowerMeter(dc);
+            drawPowerMeter(dc, _aimPower);
+        } else if (_buttonMode && !_ballMoving && !_gameOver) {
+            var startX = _ballStartX.toNumber();
+            var startY = _ballStartY.toNumber();
+            dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(startX, startY, startX + (Math.sin(_buttonAngle) * 60.0).toNumber(), startY - (Math.cos(_buttonAngle) * 60.0).toNumber());
+            drawPowerMeter(dc, _buttonPull);
         }
 
         dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);

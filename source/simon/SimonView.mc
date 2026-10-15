@@ -4,7 +4,7 @@ import Toybox.Timer;
 import Toybox.Lang;
 import Toybox.Math;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class SimonView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "simon_high";
@@ -28,6 +28,7 @@ class SimonView extends WatchUi.View {
     private var _showElapsed as Number = 0;
     private var _showingOn as Boolean = false;
     private var _activeQuadrant as Number = -1;
+    private var _cursor as Number = 0;
     private var _inputIndex as Number = 0;
     private var _timer as Timer.Timer?;
 
@@ -145,8 +146,39 @@ class SimonView extends WatchUi.View {
         var half = _boardSize / 2;
         var col = (x - _boardLeft) / half;
         var row = (y - _boardTop) / half;
-        var quadrant = row * 2 + col;
+        _cursor = row * 2 + col;
+        pressQuadrant(_cursor);
+    }
 
+    // Buttons: UP/DOWN step through the four pads, LEFT/RIGHT move a column, ENTER presses.
+    function stepCursor(delta as Number) as Void {
+        var idx = _cursor + delta;
+        if (idx < 0) {
+            idx = 0;
+        } else if (idx > 3) {
+            idx = 3;
+        }
+        _cursor = idx;
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        var col = _cursor % 2 + delta;
+        if (col >= 0 && col <= 1) {
+            _cursor = (_cursor / 2) * 2 + col;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function pressCursor() as Void {
+        if (_state == STATE_GAME_OVER) {
+            resetGame();
+        } else if (_state == STATE_WAITING) {
+            pressQuadrant(_cursor);
+        }
+    }
+
+    private function pressQuadrant(quadrant as Number) as Void {
         if (quadrant == _sequence[_inputIndex]) {
             _activeQuadrant = quadrant;
             _inputIndex += 1;
@@ -202,6 +234,12 @@ class SimonView extends WatchUi.View {
             }
             q++;
         }
+
+        // Button cursor: a yellow frame around the selected pad.
+        var cursorCol = _cursor % 2;
+        var cursorRow = _cursor / 2;
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + cursorCol * half + 1, _boardTop + cursorRow * half + 1, half - 2, half - 2);
     }
 
 }

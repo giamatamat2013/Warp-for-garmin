@@ -5,7 +5,7 @@ import Toybox.Math;
 import Toybox.System;
 import Toybox.Application.Storage;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class Game2048View extends WatchUi.View {
 
     private const SAVE_KEY = "2048_save";
@@ -23,6 +23,7 @@ class Game2048View extends WatchUi.View {
     private var _boardTop as Number = 0;
     private var _cellSize as Number = 0;
     private var _cellGap as Number = 4;
+    private var _sideways as Boolean = false;
 
     function initialize() {
         View.initialize();
@@ -124,6 +125,16 @@ class Game2048View extends WatchUi.View {
 
     function resetGame() as Void {
         startNewGame(_gridSize);
+    }
+
+    // Buttons without LEFT/RIGHT keys: ENTER flips UP/DOWN to slide left/right.
+    function isSideways() as Boolean {
+        return _sideways;
+    }
+
+    function toggleSideways() as Void {
+        _sideways = !_sideways;
+        WatchUi.requestUpdate();
     }
 
     function handleSwipe(direction as WatchUi.SwipeDirection) as Void {
@@ -307,6 +318,9 @@ class Game2048View extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
+        if (!_gameOver) {
+            label += _sideways ? "  L/R" : "  U/D";
+        }
         dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
 
         for (var r = 0; r < _gridSize; r++) {

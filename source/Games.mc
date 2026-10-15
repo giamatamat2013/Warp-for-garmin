@@ -21,8 +21,9 @@ module Games {
     (:noHeavyGames)
     const HAS_HEAVY_GAMES = false;
 
-    // Whether this build includes the :bigGames-annotated touch games (Chess, Checkers).
-    // False on 128KB devices, where they don't fit alongside everything else.
+    // Whether this build includes the :bigGames-annotated games (Chess, Checkers, Draw,
+    // Minesweeper, Reversi, Bubble Pop, Road Hop). False on 128KB devices, where they
+    // don't fit alongside everything else.
     (:bigGames)
     const HAS_BIG_GAMES = true;
     (:noBigGames)
@@ -36,28 +37,35 @@ module Games {
     (:noGyroGames)
     const HAS_GYRO_GAMES = false;
 
-    const IDS = [:item_draw, :item_breakout, :item_memorymatch, :item_invaders, :item_whack,
-        :item_racing, :item_gravityflip, :item_asteroid, :item_bowling, :item_connect4,
-        :item_dvd, :item_tetris, :item_2048, :item_minesweeper, :item_wordrush, :item_flappy, :item_dino, :item_catch,
-        :item_tiltmaze, :item_slidepuzzle, :item_lightsout, :item_pong, :item_snake, :item_simon,
+    // Whether this build includes the :mediumGames-annotated touch games (2048,
+    // Snake, Tetris, ...). False on 96KB devices, where they don't fit; see monkey.jungle.
+    (:mediumGames)
+    const HAS_MEDIUM_GAMES = true;
+    (:noMediumGames)
+    const HAS_MEDIUM_GAMES = false;
+
+    const IDS = [:item_draw, :item_breakout, :item_bubblepop, :item_memorymatch, :item_invaders, :item_whack,
+        :item_racing, :item_gravityflip, :item_asteroid, :item_hoproad, :item_bowling, :item_connect4,
+        :item_dvd, :item_tetris, :item_2048, :item_minesweeper, :item_wordrush, :item_flappy, :item_dino, :item_skyjump,
+        :item_catch, :item_tiltmaze, :item_slidepuzzle, :item_lightsout, :item_pong, :item_snake, :item_simon,
         :item_balanceball, :item_reversi, :item_checkers, :item_chess, :item_tictactoe];
 
     // Stable storage keys for recent-play tracking; never rename.
-    const KEYS = ["draw", "breakout", "memorymatch", "invaders", "whack",
-        "racing", "gravityflip", "asteroid", "bowling", "connect4",
-        "dvd", "tetris", "2048", "minesweeper", "wordrush", "flappy", "dino", "catch",
-        "tiltmaze", "slidepuzzle", "lightsout", "pong", "snake", "simon",
+    const KEYS = ["draw", "breakout", "bubblepop", "memorymatch", "invaders", "whack",
+        "racing", "gravityflip", "asteroid", "hoproad", "bowling", "connect4",
+        "dvd", "tetris", "2048", "minesweeper", "wordrush", "flappy", "dino", "skyjump",
+        "catch", "tiltmaze", "slidepuzzle", "lightsout", "pong", "snake", "simon",
         "balanceball", "reversi", "checkers", "chess", "tictactoe"];
 
     function labels() as Array<ResourceId> {
-        return [Rez.Strings.game_draw, Rez.Strings.game_breakout, Rez.Strings.game_memorymatch,
+        return [Rez.Strings.game_draw, Rez.Strings.game_breakout, Rez.Strings.game_bubblepop, Rez.Strings.game_memorymatch,
             Rez.Strings.game_invaders, Rez.Strings.game_whack, Rez.Strings.game_racing,
-            Rez.Strings.game_gravityflip, Rez.Strings.game_asteroid, Rez.Strings.game_bowling,
+            Rez.Strings.game_gravityflip, Rez.Strings.game_asteroid, Rez.Strings.game_hoproad, Rez.Strings.game_bowling,
             Rez.Strings.game_connect4, Rez.Strings.game_dvd, Rez.Strings.game_tetris, Rez.Strings.game_2048,
             Rez.Strings.game_minesweeper, Rez.Strings.game_wordrush, Rez.Strings.game_flappy,
-            Rez.Strings.game_dino, Rez.Strings.game_catch, Rez.Strings.game_tiltmaze, Rez.Strings.game_slidepuzzle,
-            Rez.Strings.game_lightsout, Rez.Strings.game_pong, Rez.Strings.game_snake, Rez.Strings.game_simon,
-            Rez.Strings.game_balanceball, Rez.Strings.game_reversi, Rez.Strings.game_checkers,
+            Rez.Strings.game_dino, Rez.Strings.game_skyjump, Rez.Strings.game_catch, Rez.Strings.game_tiltmaze,
+            Rez.Strings.game_slidepuzzle, Rez.Strings.game_lightsout, Rez.Strings.game_pong, Rez.Strings.game_snake,
+            Rez.Strings.game_simon, Rez.Strings.game_balanceball, Rez.Strings.game_reversi, Rez.Strings.game_checkers,
             Rez.Strings.game_chess, Rez.Strings.game_tictactoe];
     }
 }

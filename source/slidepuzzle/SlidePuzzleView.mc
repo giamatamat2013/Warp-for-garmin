@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class SlidePuzzleView extends WatchUi.View {
 
     private const BLANK = 0;
@@ -19,6 +19,7 @@ class SlidePuzzleView extends WatchUi.View {
     private var _cells as Array<Number>;
     private var _moves as Number = 0;
     private var _solved as Boolean = false;
+    private var _cursor as Number = 0;
 
     function initialize() {
         View.initialize();
@@ -120,7 +121,41 @@ class SlidePuzzleView extends WatchUi.View {
         if (col < 0 || col >= _n || row < 0 || row >= _n) {
             return;
         }
-        var idx = row * _n + col;
+        _cursor = row * _n + col;
+        slideAt(_cursor);
+    }
+
+    // Buttons: UP/DOWN step through the tiles in order (reaches every tile even
+    // with only two keys), LEFT/RIGHT move one column, ENTER slides the tile
+    // under the cursor into the gap if it is next to it.
+    function stepCursor(delta as Number) as Void {
+        var idx = _cursor + delta;
+        if (idx < 0) {
+            idx = 0;
+        } else if (idx >= _n * _n) {
+            idx = _n * _n - 1;
+        }
+        _cursor = idx;
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        var col = _cursor % _n + delta;
+        if (col >= 0 && col < _n) {
+            _cursor = (_cursor / _n) * _n + col;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function pressCursor() as Void {
+        if (_solved) {
+            shuffle();
+            return;
+        }
+        slideAt(_cursor);
+    }
+
+    private function slideAt(idx as Number) as Void {
         if (_cells[idx] == BLANK) {
             return;
         }
@@ -182,6 +217,10 @@ class SlidePuzzleView extends WatchUi.View {
             }
             r++;
         }
+
+        // Button cursor: a yellow frame around the selected tile.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + (_cursor % _n) * _cellSize + 1, _boardTop + (_cursor / _n) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
     }
 
 }

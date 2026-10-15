@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 
-(:touchGames :extendedCode)
+(:bigGames :extendedCode)
 class DrawView extends WatchUi.View {
 
     private const COLORS = [
@@ -46,6 +46,15 @@ class DrawView extends WatchUi.View {
     private var _tool as Number = TOOL_BRUSH;
     private var _backgroundColor as Number = Graphics.COLOR_BLACK;
 
+    // Button drawing: a crosshair moves over the canvas. A short ENTER puts the pen
+    // down or lifts it; with the pen down the stroke follows the crosshair.
+    private const CURSOR_STEP = 6;
+    private var _height as Number = 0;
+    private var _cursorX as Number = -1;
+    private var _cursorY as Number = -1;
+    private var _penDown as Boolean = false;
+    private var _sideways as Boolean = false;
+
     // Committed shapes: each is [tool, color, width, x1, y1, x2, y2, ...].
     // Brush/eraser/spray strokes carry extra point pairs; other tools always
     // have exactly one x2,y2 pair.
@@ -64,6 +73,7 @@ class DrawView extends WatchUi.View {
 
     function onLayout(dc as Dc) as Void {
         _width = dc.getWidth();
+        _height = dc.getHeight();
     }
 
     function currentColor() as Number {
@@ -137,6 +147,66 @@ class DrawView extends WatchUi.View {
     // Tapping the color swatch cycles to the next color. It sits at top-center
     // (not a corner) so a round screen's bezel never clips it. Tapping
     // anywhere else with the bucket tool active fills the background.
+    // Buttons: UP/DOWN/LEFT/RIGHT move the crosshair (UP/DOWN move sideways after
+    // the toolbar's L/R toggle, for watches with only those two buttons).
+    function moveCursor(dx as Number, dy as Number) as Void {
+        var stepX = dx;
+        var stepY = dy;
+        if (_sideways && dx == 0) {
+            stepX = dy;
+            stepY = 0;
+        }
+        centerCursorIfNeeded();
+        _cursorX = clampTo(_cursorX + stepX * CURSOR_STEP, _width - 1);
+        _cursorY = clampTo(_cursorY + stepY * CURSOR_STEP, _height - 1);
+        if (_penDown) {
+            extendStroke(_cursorX, _cursorY);
+        }
+        WatchUi.requestUpdate();
+    }
+
+    // ENTER: puts the pen down to start a stroke, or lifts it to finish one.
+    function togglePen() as Void {
+        centerCursorIfNeeded();
+        if (_penDown) {
+            liftPen();
+        } else {
+            startStroke(_cursorX, _cursorY);
+            _penDown = true;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function liftPen() as Void {
+        if (_penDown) {
+            endStroke(_cursorX, _cursorY);
+            _penDown = false;
+        }
+    }
+
+    function isSideways() as Boolean {
+        return _sideways;
+    }
+
+    function toggleSideways() as Void {
+        _sideways = !_sideways;
+        WatchUi.requestUpdate();
+    }
+
+    private function centerCursorIfNeeded() as Void {
+        if (_cursorX < 0) {
+            _cursorX = _width / 2;
+            _cursorY = _height / 2;
+        }
+    }
+
+    private function clampTo(value as Number, max as Number) as Number {
+        if (value < 0) {
+            return 0;
+        }
+        return value > max ? max : value;
+    }
+
     function handleTap(x as Number, y as Number) as Void {
         var dx = x - (_width / 2);
         var dy = y - 14;
@@ -353,6 +423,10 @@ class DrawView extends WatchUi.View {
         dc.fillCircle(_width / 2, 14, 8);
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(_width / 2, 14, 8);
+
+        centerCursorIfNeeded();
+        dc.setColor(_penDown ? Graphics.COLOR_RED : Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(_cursorX, _cursorY, 5);
     }
 
 }

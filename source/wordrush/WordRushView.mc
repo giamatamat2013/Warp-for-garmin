@@ -6,7 +6,7 @@ import Toybox.Math;
 
 // Word Rush: spell as many valid 3 and 4-letter words as possible before time runs out!
 // Tap letter tiles in sequence, then tap SUBMIT.
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class WordRushView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "wordrush_high";
@@ -30,6 +30,7 @@ class WordRushView extends WatchUi.View {
     private var _gameOver as Boolean = false;
     private var _flashMsg as String = "";
     private var _flashTicks as Number = 0;
+    private var _cursor as Number = 0;
 
     // Tile geometry: 4 letter buttons + Clear + Submit
     private var _tileCX as Array<Number>;
@@ -83,6 +84,33 @@ class WordRushView extends WatchUi.View {
         _flashMsg = "";
         _flashTicks = 0;
         pickLetterSet();
+        WatchUi.requestUpdate();
+    }
+
+    // Buttons: the cursor moves through the 4 letters, CLR, SUB and NEW (new letters),
+    // and wraps around. ENTER does what tapping that control does.
+    function moveCursor(delta as Number) as Void {
+        _cursor = (_cursor + delta + 7) % 7;
+        WatchUi.requestUpdate();
+    }
+
+    function pressCursor() as Void {
+        if (_gameOver) {
+            resetGame();
+            return;
+        }
+        if (_cursor < 4) {
+            if (_selectedIndices.indexOf(_cursor) < 0) {
+                _selectedIndices.add(_cursor);
+            }
+        } else if (_cursor == 4) {
+            _selectedIndices = [];
+        } else if (_cursor == 5) {
+            submitWord();
+            return;
+        } else {
+            pickLetterSet();
+        }
         WatchUi.requestUpdate();
     }
 
@@ -271,6 +299,18 @@ class WordRushView extends WatchUi.View {
         dc.fillRoundedRectangle(_width - 56, _height - 28, 48, 22, 4);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_width - 32, _height - 18, Graphics.FONT_XTINY, "SUB", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        // Button cursor: a yellow outline on the selected control.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        if (_cursor < 4) {
+            dc.drawCircle(_tileCX[_cursor], _tileCY[_cursor], TILE_R + 3);
+        } else if (_cursor == 4) {
+            dc.drawRoundedRectangle(6, _height - 30, 52, 26, 4);
+        } else if (_cursor == 5) {
+            dc.drawRoundedRectangle(_width - 58, _height - 30, 52, 26, 4);
+        } else {
+            dc.drawRectangle(15, (_height * 0.18).toNumber() - 14, _width - 30, 28);
+        }
 
         // Game Over overlay
         if (_gameOver) {

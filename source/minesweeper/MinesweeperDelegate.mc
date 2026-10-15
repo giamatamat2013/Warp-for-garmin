@@ -1,10 +1,14 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
-(:touchGames :extendedCode)
+(:bigGames :extendedCode)
 class MinesweeperDelegate extends WatchUi.BehaviorDelegate {
 
+    private const FLAG_HOLD_MS = 500;
+
     private var _view as MinesweeperView;
+    private var _enterDownMs as Number = 0;
 
     function initialize(view as MinesweeperView) {
         BehaviorDelegate.initialize();
@@ -21,6 +25,38 @@ class MinesweeperDelegate extends WatchUi.BehaviorDelegate {
     function onHold(clickEvent as WatchUi.ClickEvent) as Boolean {
         var coords = clickEvent.getCoordinates();
         _view.toggleFlag(coords[0], coords[1]);
+        return true;
+    }
+
+    // Buttons: UP/DOWN step through the cells, LEFT/RIGHT move a column. ENTER
+    // opens the cell on release; holding ENTER for a moment flags it instead.
+    function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
+        var key = keyEvent.getKey();
+        if (key == WatchUi.KEY_UP) {
+            _view.stepCursor(-1);
+        } else if (key == WatchUi.KEY_DOWN) {
+            _view.stepCursor(1);
+        } else if (key == WatchUi.KEY_LEFT) {
+            _view.moveColumn(-1);
+        } else if (key == WatchUi.KEY_RIGHT) {
+            _view.moveColumn(1);
+        } else if (key == WatchUi.KEY_ENTER) {
+            _enterDownMs = System.getTimer();
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+        if (keyEvent.getKey() != WatchUi.KEY_ENTER) {
+            return false;
+        }
+        if (System.getTimer() - _enterDownMs >= FLAG_HOLD_MS) {
+            _view.flagCursor();
+        } else {
+            _view.pressCursor();
+        }
         return true;
     }
 

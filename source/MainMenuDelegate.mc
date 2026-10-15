@@ -18,7 +18,7 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
     // raising the requirement for everyone.
     function select(id as Symbol) as Void {
         _view.markPlayed(id);
-        if (selectTouchGame(id)) {
+        if (selectMediumGame(id)) {
             return;
         }
         if (selectHeavyGame(id)) {
@@ -60,6 +60,9 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_lightsout) {
             var view = new LightsOutView();
             WatchUi.pushView(view, new LightsOutDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_skyjump) {
+            var view = new SkyJumpView();
+            WatchUi.pushView(view, new SkyJumpDelegate(view), WatchUi.SLIDE_LEFT);
         }
     }
 
@@ -85,8 +88,8 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         return false;
     }
 
-    // Games in Games.HAS_BIG_GAMES (currently Chess, Checkers): touch-only and
-    // too big for 128KB devices, so their code is left out there (see monkey.jungle).
+    // Games in Games.HAS_BIG_GAMES (see CustomMainMenuView.BIG_GAMES): too big for
+    // 128KB devices, so their code is left out there (see monkey.jungle).
     (:bigGames)
     private function selectBigGame(id as Symbol) as Boolean {
         if (id == :item_chess) {
@@ -95,6 +98,21 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_checkers) {
             var view = new CheckersView();
             WatchUi.pushView(view, new CheckersDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_draw) {
+            var view = new DrawView();
+            WatchUi.pushView(view, new DrawDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_minesweeper) {
+            var view = new MinesweeperView();
+            WatchUi.pushView(view, new MinesweeperDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_bubblepop) {
+            var view = new BubblePopView();
+            WatchUi.pushView(view, new BubblePopDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_hoproad) {
+            var view = new RoadHopView();
+            WatchUi.pushView(view, new RoadHopDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_reversi) {
+            var view = new ReversiView();
+            WatchUi.pushView(view, new ReversiDelegate(view), WatchUi.SLIDE_LEFT);
         } else {
             return false;
         }
@@ -127,11 +145,10 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         return false;
     }
 
-    // Games in CustomMainMenuView.TOUCH_ONLY_GAMES. Their code is left out on
-    // low-memory non-touch devices (see monkey.jungle), where the menu never
-    // shows them and the empty fallback below is built instead.
-    (:touchGames)
-    private function selectTouchGame(id as Symbol) as Boolean {
+    // Games in Games.HAS_MEDIUM_GAMES: button-playable touch games. Their code is
+    // left out on the 96KB watches (see monkey.jungle), where the menu hides them.
+    (:mediumGames)
+    private function selectMediumGame(id as Symbol) as Boolean {
         if (id == :item_2048) {
             var view = new Game2048View();
             WatchUi.pushView(view, new Game2048Delegate(view), WatchUi.SLIDE_LEFT);
@@ -147,9 +164,6 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_tetris) {
             var view = new TetrisView();
             WatchUi.pushView(view, new TetrisDelegate(view), WatchUi.SLIDE_LEFT);
-        } else if (id == :item_draw) {
-            var view = new DrawView();
-            WatchUi.pushView(view, new DrawDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_wordrush) {
             var view = new WordRushView();
             WatchUi.pushView(view, new WordRushDelegate(view), WatchUi.SLIDE_LEFT);
@@ -162,23 +176,17 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_connect4) {
             var view = new ConnectFourView();
             WatchUi.pushView(view, new ConnectFourDelegate(view), WatchUi.SLIDE_LEFT);
-        } else if (id == :item_minesweeper) {
-            var view = new MinesweeperView();
-            WatchUi.pushView(view, new MinesweeperDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_slidepuzzle) {
             var view = new SlidePuzzleView();
             WatchUi.pushView(view, new SlidePuzzleDelegate(view), WatchUi.SLIDE_LEFT);
-        } else if (id == :item_reversi) {
-            var view = new ReversiView();
-            WatchUi.pushView(view, new ReversiDelegate(view), WatchUi.SLIDE_LEFT);
         } else {
             return false;
         }
         return true;
     }
 
-    (:noTouchGames)
-    private function selectTouchGame(id as Symbol) as Boolean {
+    (:noMediumGames)
+    private function selectMediumGame(id as Symbol) as Boolean {
         return false;
     }
 

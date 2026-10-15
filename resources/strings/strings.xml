@@ -9,6 +9,10 @@
     <string id="game_breakout">Breakout</string>
     <string id="game_tictactoe">Tic-Tac-Toe</string>
     <string id="game_simon">Simon</string>
+    <string id="game_skyjump">Sky Jump</string>
+    <string id="skyjump_over">Fell!</string>
+    <string id="game_bubblepop">Bubble Pop</string>
+    <string id="game_hoproad">Road Hop</string>
     <string id="game_dino">Dino Runner</string>
     <string id="game_catch">Catch</string>
     <string id="game_tetris">Tetris</string>

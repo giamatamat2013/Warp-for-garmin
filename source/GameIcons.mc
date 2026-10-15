@@ -26,12 +26,14 @@ module GameIcons {
     const ICONS = [
         "P56Q;FJ7O<?KP36Q;F<M",  // draw
         "R1294R;294RE294R1794R;794RE794CCG2R;P?3",  // breakout
+        "C::7CL:7CCH7",  // bubblepop
         "Q22??3QC2??3Q2C??3QCC??3",  // memorymatch
         "Q86D=3L=6;3LG6I3R8C43RHC43KC>;2CF;2WQ;L?42RAI33",  // invaders
         "c8L6cCL6cNL6CCD7",  // whack
         "Q;3?N4GC:93CK93C:L3CKL3",  // racing
         "R35N4R3KN4R>>88L8<8ILM<MI",  // gravityflip
         "C:84CL<6P4CC;PCMJP",  // asteroid
+        "CCL5R28<6RF8<6R4B>6RHB<6",  // hoproad
         "CC62C><2CH<2CCL5",  // bowling
         "r22RRC:L4CCL4CLL4",  // connect4
         "r22RRL66@FQAIB:3",  // dvd
@@ -41,6 +43,7 @@ module GameIcons {
         "r22@@rD2@@r2D@@rDD@@L5:>:LG:P:L5L>LLGLPL",  // wordrush
         "R308<R3I8<CIA6P3O?UAOD",  // flappy
         "R7;?<RC399R9G49RBG49P37=1;7B",  // dino
+        "R4N<3RFF<3R8><3C>74",  // skyjump
         "C885CJ>4R4LN6",  // catch
         "r33NNL3=F=L?=?HL?HRHC983",  // tiltmaze
         "Q22@@2QD2@@2Q2D@@2",  // slidepuzzle

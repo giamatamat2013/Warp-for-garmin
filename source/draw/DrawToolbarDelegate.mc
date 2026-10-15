@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-(:touchGames :extendedCode)
+(:bigGames :extendedCode)
 class DrawToolbarDelegate extends WatchUi.BehaviorDelegate {
 
     private var _view as DrawView;
@@ -19,7 +19,26 @@ class DrawToolbarDelegate extends WatchUi.BehaviorDelegate {
         if (btn == null) {
             return true;
         }
+        activate(btn);
+        return true;
+    }
 
+    // Buttons: UP/LEFT and DOWN/RIGHT move the highlight, ENTER presses it.
+    function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
+        var key = keyEvent.getKey();
+        if (key == WatchUi.KEY_UP || key == WatchUi.KEY_LEFT) {
+            _toolbar.focusStep(-1);
+        } else if (key == WatchUi.KEY_DOWN || key == WatchUi.KEY_RIGHT) {
+            _toolbar.focusStep(1);
+        } else if (key == WatchUi.KEY_ENTER) {
+            activate(_toolbar.focusedButton());
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    private function activate(btn as Dictionary) as Void {
         var kind = btn[:kind];
         if (kind == _toolbar.KIND_CATEGORY) {
             _toolbar.selectCategory(btn[:value] as Number);
@@ -35,10 +54,12 @@ class DrawToolbarDelegate extends WatchUi.BehaviorDelegate {
         } else if (kind == _toolbar.KIND_COLOR) {
             _view.setColorIndex(btn[:value] as Number);
             WatchUi.requestUpdate();
+        } else if (kind == _toolbar.KIND_AXIS) {
+            _view.toggleSideways();
+            WatchUi.requestUpdate();
         } else if (kind == _toolbar.KIND_BACK) {
             _toolbar.goBack();
         }
-        return true;
     }
 
     // Also allow the hardware back gesture to return to the canvas.

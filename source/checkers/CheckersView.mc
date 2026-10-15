@@ -33,6 +33,7 @@ class CheckersView extends WatchUi.View {
     private var _selected as Number = -1;
     private var _mustContinueFrom as Number = -1;
     private var _destinations as Array<Number> = [];
+    private var _cursor as Number = 40;
 
     function initialize() {
         View.initialize();
@@ -249,8 +250,53 @@ class CheckersView extends WatchUi.View {
         if (col < 0 || col >= SIZE || row < 0 || row >= SIZE) {
             return;
         }
-        var idx = row * SIZE + col;
+        _cursor = row * SIZE + col;
+        pressSquare(_cursor);
+    }
 
+    // Buttons: UP/DOWN step through the dark squares (where pieces live), LEFT/RIGHT
+    // move along the row, ENTER selects a piece or moves the selected piece to the
+    // square under the cursor - the same steps a tap makes.
+    function stepCursor(delta as Number) as Void {
+        var n = SIZE * SIZE;
+        var idx = _cursor;
+        var i = 0;
+        while (i < n) {
+            idx = (idx + delta + n) % n;
+            if (isDarkSquare(idx)) {
+                _cursor = idx;
+                break;
+            }
+            i++;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        // Dark squares sit every other column, so a column step is two squares.
+        var col = _cursor % SIZE + 2 * delta;
+        if (col >= 0 && col < SIZE) {
+            _cursor = (_cursor / SIZE) * SIZE + col;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function pressCursor() as Void {
+        if (_gameOver) {
+            resetGame();
+            return;
+        }
+        if (_turn != PLAYER) {
+            return;
+        }
+        pressSquare(_cursor);
+    }
+
+    private function isDarkSquare(idx as Number) as Boolean {
+        return (idx / SIZE + idx % SIZE) % 2 == 1;
+    }
+
+    private function pressSquare(idx as Number) as Void {
         if (_mustContinueFrom != -1) {
             tryMove(_mustContinueFrom, idx);
             return;
@@ -549,5 +595,9 @@ class CheckersView extends WatchUi.View {
             }
             r++;
         }
+
+        // Button cursor: a yellow frame around the selected square.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + (_cursor % SIZE) * _cellSize + 1, _boardTop + (_cursor / SIZE) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
     }
 }

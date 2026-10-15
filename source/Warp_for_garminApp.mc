@@ -20,8 +20,8 @@ class Warp_for_garminApp extends Application.AppBase {
     // Return the initial view of your application here
     function getInitialView() as [Views] or [Views, InputDelegates] {
         // Custom icon menu instead of the stock Menu2 list - see
-        // CustomMainMenuView for the per-device touch-only game filtering
-        // (previously done here) and common/GameIcons.mc for the icons.
+        // CustomMainMenuView for the per-device game filtering and
+        // common/GameIcons.mc for the icons.
         var view = new CustomMainMenuView();
         return [ view, new CustomMainMenuDelegate(view) ];
     }

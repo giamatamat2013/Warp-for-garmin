@@ -5,8 +5,7 @@ import Toybox.System;
 
 // Custom main menu: a scrollable two-column grid of game tiles.
 //
-// Add a game in Games.mc (it's filtered out automatically for non-touch
-// devices if listed in TOUCH_ONLY_GAMES here).
+// Add a game in Games.mc.
 class CustomMainMenuView extends WatchUi.View {
 
     private const COLUMNS = 2;
@@ -14,14 +13,13 @@ class CustomMainMenuView extends WatchUi.View {
     private const ICON_BOX = 38;
     private const GRID_MARGIN = 4;
     private const GRID_GAP = 4;
-    private const TOUCH_ONLY_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris, :item_draw, :item_wordrush, :item_checkers,
-        // No key handling at all (tap/drag only); on button-only watches such
-        // as the Forerunner 55 they showed up but could not be played.
-        :item_memorymatch, :item_whack, :item_connect4, :item_minesweeper, :item_slidepuzzle, :item_reversi, :item_bowling];
     // Kept in sync with the (:heavyGames) annotation - see Games.HAS_HEAVY_GAMES.
     private const HEAVY_GAMES = [:item_bowling, :item_invaders];
     // Kept in sync with the (:bigGames) annotation - see Games.HAS_BIG_GAMES.
-    private const BIG_GAMES = [:item_chess, :item_checkers];
+    private const BIG_GAMES = [:item_chess, :item_checkers, :item_draw, :item_minesweeper, :item_bubblepop, :item_hoproad, :item_reversi];
+    // Kept in sync with the (:mediumGames) annotation - see Games.HAS_MEDIUM_GAMES.
+    private const MEDIUM_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris, :item_wordrush,
+        :item_memorymatch, :item_whack, :item_connect4, :item_slidepuzzle];
     // Kept in sync with the (:gyroGames) annotation - see Games.HAS_GYRO_GAMES.
     private const GYRO_GAMES = [:item_tiltmaze, :item_balanceball];
 
@@ -40,10 +38,9 @@ class CustomMainMenuView extends WatchUi.View {
         View.initialize();
         refreshPlayed();
         var labelIds = Games.labels();
-        var touch = System.getDeviceSettings().isTouchScreen;
         for (var i = 0; i < labelIds.size(); i++) {
             _labels.add(WatchUi.loadResource(labelIds[i]) as String);
-            if ((touch || TOUCH_ONLY_GAMES.indexOf(Games.IDS[i]) < 0) &&
+            if ((Games.HAS_MEDIUM_GAMES || MEDIUM_GAMES.indexOf(Games.IDS[i]) < 0) &&
                 (Games.HAS_HEAVY_GAMES || HEAVY_GAMES.indexOf(Games.IDS[i]) < 0) &&
                 (Games.HAS_BIG_GAMES || BIG_GAMES.indexOf(Games.IDS[i]) < 0) &&
                 (Games.HAS_GYRO_GAMES || GYRO_GAMES.indexOf(Games.IDS[i]) < 0)) {

@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 
-(:touchGames :extendedCode)
+(:bigGames :extendedCode)
 class ReversiView extends WatchUi.View {
 
     private const EMPTY = 0;
@@ -36,6 +36,7 @@ class ReversiView extends WatchUi.View {
     private var _turn as Number = PLAYER;
     private var _gameOver as Boolean = false;
     private var _aiSkill as Number = SKILL_NORMAL;
+    private var _cursor as Number = 0;
 
     function initialize() {
         View.initialize();
@@ -94,7 +95,47 @@ class ReversiView extends WatchUi.View {
         if (col < 0 || col >= SIZE || row < 0 || row >= SIZE) {
             return;
         }
-        var idx = row * SIZE + col;
+        _cursor = row * SIZE + col;
+        playAt(_cursor);
+    }
+
+    // Buttons: UP/DOWN jump to the previous or next square where you can move,
+    // LEFT/RIGHT move one column, ENTER plays the square under the cursor.
+    function stepCursor(delta as Number) as Void {
+        var n = SIZE * SIZE;
+        var idx = _cursor;
+        var i = 0;
+        while (i < n) {
+            idx = (idx + delta + n) % n;
+            if (flipsFor(_cells, PLAYER, idx).size() > 0) {
+                _cursor = idx;
+                break;
+            }
+            i++;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        var col = _cursor % SIZE + delta;
+        if (col >= 0 && col < SIZE) {
+            _cursor = (_cursor / SIZE) * SIZE + col;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function pressCursor() as Void {
+        if (_gameOver) {
+            resetGame();
+            return;
+        }
+        if (_turn != PLAYER) {
+            return;
+        }
+        playAt(_cursor);
+    }
+
+    private function playAt(idx as Number) as Void {
         var flips = flipsFor(_cells, PLAYER, idx);
         if (flips.size() == 0) {
             return;
@@ -318,6 +359,10 @@ class ReversiView extends WatchUi.View {
             }
             r++;
         }
+
+        // Button cursor: a yellow frame around the selected square.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + (_cursor % SIZE) * _cellSize + 1, _boardTop + (_cursor / SIZE) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
     }
 
 }

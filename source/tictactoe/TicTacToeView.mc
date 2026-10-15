@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class TicTacToeView extends WatchUi.View {
 
     private const EMPTY = 0;
@@ -27,6 +27,7 @@ class TicTacToeView extends WatchUi.View {
     private var _draw as Boolean = false;
     private var _winLines as Array<Array<Number> >;
     private var _aiSkill as Number = SKILL_NORMAL;
+    private var _cursor as Number = 4;
 
     function initialize() {
         View.initialize();
@@ -78,7 +79,40 @@ class TicTacToeView extends WatchUi.View {
         if (col < 0 || col > 2 || row < 0 || row > 2) {
             return;
         }
-        var idx = row * 3 + col;
+        _cursor = row * 3 + col;
+        playAt(_cursor);
+    }
+
+    // Buttons: UP/DOWN step through the squares in order (reaches every square
+    // even with only two keys), LEFT/RIGHT move one column, ENTER places a mark.
+    function stepCursor(delta as Number) as Void {
+        var idx = _cursor + delta;
+        if (idx < 0) {
+            idx = 0;
+        } else if (idx > 8) {
+            idx = 8;
+        }
+        _cursor = idx;
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        var col = _cursor % 3 + delta;
+        if (col >= 0 && col <= 2) {
+            _cursor = (_cursor / 3) * 3 + col;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function pressCursor() as Void {
+        if (_winner != EMPTY || _draw) {
+            resetGame();
+            return;
+        }
+        playAt(_cursor);
+    }
+
+    private function playAt(idx as Number) as Void {
         if (_cells[idx] != EMPTY) {
             return;
         }
@@ -251,7 +285,7 @@ class TicTacToeView extends WatchUi.View {
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = "Tap to play";
+        var label = "Pick a square";
         if (_winner == PLAYER) {
             label = "You Win!";
         } else if (_winner == AI) {
@@ -287,6 +321,10 @@ class TicTacToeView extends WatchUi.View {
             }
             r++;
         }
+
+        // Button cursor: a yellow frame around the selected square.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + (_cursor % 3) * _cellSize + 2, _boardTop + (_cursor / 3) * _cellSize + 2, _cellSize - 4, _cellSize - 4);
     }
 
 }

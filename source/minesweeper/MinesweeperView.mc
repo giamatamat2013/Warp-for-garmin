@@ -4,7 +4,7 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
 
-(:touchGames :extendedCode)
+(:bigGames :extendedCode)
 class MinesweeperView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "minesweeper_best";
@@ -24,6 +24,7 @@ class MinesweeperView extends WatchUi.View {
     private var _counts as Array<Number>;
     private var _minesPlaced as Boolean = false;
     private var _mineCount as Number = 0;
+    private var _cursor as Number = 0;
 
     private var _gameOver as Boolean = false;
     private var _won as Boolean = false;
@@ -109,11 +110,11 @@ class MinesweeperView extends WatchUi.View {
             return;
         }
         var idx = cellAt(x, y);
-        if (idx < 0 || _revealed[idx]) {
+        if (idx < 0) {
             return;
         }
-        _flags[idx] = !_flags[idx];
-        WatchUi.requestUpdate();
+        _cursor = idx;
+        flagCell(idx);
     }
 
     function handleTap(x as Number, y as Number) as Void {
@@ -122,7 +123,60 @@ class MinesweeperView extends WatchUi.View {
             return;
         }
         var idx = cellAt(x, y);
-        if (idx < 0 || _revealed[idx] || _flags[idx]) {
+        if (idx < 0) {
+            return;
+        }
+        _cursor = idx;
+        openCell(idx);
+    }
+
+    // Buttons: UP/DOWN step through the cells in order (reaches every cell even
+    // with only two keys), LEFT/RIGHT move one column.
+    function stepCursor(delta as Number) as Void {
+        var last = _gridSize * _gridSize - 1;
+        var idx = _cursor + delta;
+        if (idx < 0) {
+            idx = 0;
+        } else if (idx > last) {
+            idx = last;
+        }
+        _cursor = idx;
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        var col = _cursor % _gridSize + delta;
+        if (col >= 0 && col < _gridSize) {
+            _cursor = (_cursor / _gridSize) * _gridSize + col;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    // Buttons: a quick ENTER opens the cell under the cursor; a held ENTER flags it.
+    function pressCursor() as Void {
+        if (_gameOver) {
+            resetGame();
+            return;
+        }
+        openCell(_cursor);
+    }
+
+    function flagCursor() as Void {
+        if (!_gameOver) {
+            flagCell(_cursor);
+        }
+    }
+
+    private function flagCell(idx as Number) as Void {
+        if (_revealed[idx]) {
+            return;
+        }
+        _flags[idx] = !_flags[idx];
+        WatchUi.requestUpdate();
+    }
+
+    private function openCell(idx as Number) as Void {
+        if (_revealed[idx] || _flags[idx]) {
             return;
         }
 
@@ -320,6 +374,10 @@ class MinesweeperView extends WatchUi.View {
             }
             r++;
         }
+
+        // Button cursor: a yellow frame around the selected cell.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + (_cursor % n) * _cellSize + 1, _boardTop + (_cursor / n) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
     }
 
     // A red pennant on a pole, with a base, drawn inside the cell at (x, y).

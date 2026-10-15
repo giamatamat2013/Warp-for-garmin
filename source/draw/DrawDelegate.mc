@@ -1,10 +1,14 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
-(:touchGames :extendedCode)
+(:bigGames :extendedCode)
 class DrawDelegate extends WatchUi.BehaviorDelegate {
 
+    private const HOLD_MS = 500;
+
     private var _view as DrawView;
+    private var _enterDownMs as Number = 0;
 
     function initialize(view as DrawView) {
         BehaviorDelegate.initialize();
@@ -40,10 +44,48 @@ class DrawDelegate extends WatchUi.BehaviorDelegate {
         return false;
     }
 
+    // Buttons: UP/DOWN/LEFT/RIGHT move the crosshair. A short ENTER puts the pen
+    // down or lifts it; holding ENTER opens the toolbar.
+    function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
+        var key = keyEvent.getKey();
+        if (key == WatchUi.KEY_UP) {
+            _view.moveCursor(0, -1);
+        } else if (key == WatchUi.KEY_DOWN) {
+            _view.moveCursor(0, 1);
+        } else if (key == WatchUi.KEY_LEFT) {
+            _view.moveCursor(-1, 0);
+        } else if (key == WatchUi.KEY_RIGHT) {
+            _view.moveCursor(1, 0);
+        } else if (key == WatchUi.KEY_ENTER) {
+            _enterDownMs = System.getTimer();
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+        if (keyEvent.getKey() != WatchUi.KEY_ENTER) {
+            return false;
+        }
+        if (System.getTimer() - _enterDownMs >= HOLD_MS) {
+            _view.liftPen();
+            openToolbar();
+        } else {
+            _view.togglePen();
+        }
+        return true;
+    }
+
     function onMenu() as Boolean {
+        _view.liftPen();
+        openToolbar();
+        return true;
+    }
+
+    private function openToolbar() as Void {
         var toolbar = new DrawToolbarView(_view);
         WatchUi.pushView(toolbar, new DrawToolbarDelegate(_view, toolbar), WatchUi.SLIDE_UP);
-        return true;
     }
 
 }

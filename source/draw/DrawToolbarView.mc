@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 
 // Categorized picker for shapes, tools, and colors.
-(:touchGames :extendedCode)
+(:bigGames :extendedCode)
 class DrawToolbarView extends WatchUi.View {
 
     public const KIND_CATEGORY = 0;
@@ -13,6 +13,7 @@ class DrawToolbarView extends WatchUi.View {
     public const KIND_CLEAR = 4;
     public const KIND_COLOR = 5;
     public const KIND_BACK = 6;
+    public const KIND_AXIS = 7;
 
     public const CATEGORY_ROOT = 0;
     public const CATEGORY_SHAPES = 1;
@@ -28,6 +29,7 @@ class DrawToolbarView extends WatchUi.View {
     private var _width as Number = 0;
     private var _height as Number = 0;
     private var _category as Number = CATEGORY_ROOT;
+    private var _focus as Number = 0;
 
     function initialize(view as DrawView) {
         View.initialize();
@@ -36,11 +38,13 @@ class DrawToolbarView extends WatchUi.View {
     }
 
     private function rebuildButtons() as Void {
+        _focus = 0;
         if (_category == CATEGORY_ROOT) {
             _buttons = [
                 { :kind => KIND_CATEGORY, :value => CATEGORY_SHAPES },
                 { :kind => KIND_CATEGORY, :value => CATEGORY_TOOLS },
                 { :kind => KIND_CATEGORY, :value => CATEGORY_COLORS },
+                { :kind => KIND_AXIS, :value => 0 },
                 { :kind => KIND_BACK, :value => 0 }
             ] as Array<Dictionary>;
         } else if (_category == CATEGORY_SHAPES) {
@@ -79,6 +83,17 @@ class DrawToolbarView extends WatchUi.View {
             _buttons.add({ :kind => KIND_BACK, :value => 0 });
         }
         _cols = _category == CATEGORY_ROOT ? 2 : 4;
+    }
+
+    // Buttons: the highlighted button moves with UP/DOWN (or LEFT/RIGHT) and ENTER presses it.
+    function focusStep(delta as Number) as Void {
+        var n = _buttons.size();
+        _focus = (_focus + delta + n) % n;
+        WatchUi.requestUpdate();
+    }
+
+    function focusedButton() as Dictionary {
+        return _buttons[_focus] as Dictionary;
     }
 
     function selectCategory(category as Number) as Void {
@@ -286,6 +301,11 @@ class DrawToolbarView extends WatchUi.View {
                 r = 4;
             }
 
+            if (i == _focus) {
+                dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+                dc.drawCircle(cx, cy, r + 3);
+            }
+
             if (isActive(btn)) {
                 dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(cx, cy, r + 3);
@@ -310,6 +330,9 @@ class DrawToolbarView extends WatchUi.View {
                 dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
                 dc.setPenWidth(1);
                 dc.drawCircle(cx, cy, r - 2);
+            } else if (kind == KIND_AXIS) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(cx, cy, Graphics.FONT_XTINY, _view.isSideways() ? "L/R" : "U/D", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             } else if (kind == KIND_BACK) {
                 drawBackIcon(dc, cx, cy, r);
             }

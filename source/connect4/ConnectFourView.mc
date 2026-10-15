@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class ConnectFourView extends WatchUi.View {
 
     private const EMPTY = 0;
@@ -29,6 +29,7 @@ class ConnectFourView extends WatchUi.View {
     private var _winner as Number = EMPTY;
     private var _draw as Boolean = false;
     private var _aiSkill as Number = SKILL_NORMAL;
+    private var _cursorCol as Number = 3;
 
     function initialize() {
         View.initialize();
@@ -74,7 +75,32 @@ class ConnectFourView extends WatchUi.View {
         if (x < _boardLeft || x >= _boardLeft + _cellSize * COLS) {
             return;
         }
-        var col = (x - _boardLeft) / _cellSize;
+        _cursorCol = (x - _boardLeft) / _cellSize;
+        dropInColumn(_cursorCol);
+    }
+
+    // Buttons: LEFT/UP and RIGHT/DOWN move the column cursor; ENTER drops a disc
+    // (or starts a new game after the end).
+    function moveCursor(delta as Number) as Void {
+        var col = _cursorCol + delta;
+        if (col < 0) {
+            col = 0;
+        } else if (col >= COLS) {
+            col = COLS - 1;
+        }
+        _cursorCol = col;
+        WatchUi.requestUpdate();
+    }
+
+    function pressCursor() as Void {
+        if (_winner != EMPTY || _draw) {
+            resetGame();
+            return;
+        }
+        dropInColumn(_cursorCol);
+    }
+
+    private function dropInColumn(col as Number) as Void {
         var row = dropRow(col);
         if (row == -1) {
             return;
@@ -254,7 +280,7 @@ class ConnectFourView extends WatchUi.View {
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = "Tap a column";
+        var label = "Pick a column";
         if (_winner == PLAYER) {
             label = "You Win!";
         } else if (_winner == AI) {
@@ -271,6 +297,9 @@ class ConnectFourView extends WatchUi.View {
             dc.drawLine(_boardLeft + i * _cellSize, _boardTop, _boardLeft + i * _cellSize, _boardTop + _cellSize * ROWS);
             i++;
         }
+
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + _cursorCol * _cellSize, _boardTop, _cellSize, _cellSize * ROWS);
 
         var radius = _cellSize / 2 - 3;
         var row = 0;

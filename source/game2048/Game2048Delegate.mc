@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class Game2048Delegate extends WatchUi.BehaviorDelegate {
 
     private var _view as Game2048View;
@@ -13,6 +13,27 @@ class Game2048Delegate extends WatchUi.BehaviorDelegate {
 
     function onSwipe(swipeEvent as WatchUi.SwipeEvent) as Boolean {
         _view.handleSwipe(swipeEvent.getDirection());
+        return true;
+    }
+
+    // Buttons: UP/DOWN/LEFT/RIGHT slide the board. ENTER switches UP/DOWN to
+    // left/right for watches that have only those two keys.
+    function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
+        var key = keyEvent.getKey();
+        var sideways = _view.isSideways();
+        if (key == WatchUi.KEY_UP) {
+            _view.handleSwipe(sideways ? WatchUi.SWIPE_LEFT : WatchUi.SWIPE_UP);
+        } else if (key == WatchUi.KEY_DOWN) {
+            _view.handleSwipe(sideways ? WatchUi.SWIPE_RIGHT : WatchUi.SWIPE_DOWN);
+        } else if (key == WatchUi.KEY_LEFT) {
+            _view.handleSwipe(WatchUi.SWIPE_LEFT);
+        } else if (key == WatchUi.KEY_RIGHT) {
+            _view.handleSwipe(WatchUi.SWIPE_RIGHT);
+        } else if (key == WatchUi.KEY_ENTER) {
+            _view.toggleSideways();
+        } else {
+            return false;
+        }
         return true;
     }
 

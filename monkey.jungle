@@ -1,10 +1,6 @@
 project.manifest = manifest.xml
 
-# Touch-only games (see CustomMainMenuView.TOUCH_ONLY_GAMES) are hidden on
-# non-touch devices anyway. On low-memory non-touch devices their code is left
-# out of the build entirely (:touchGames) so the rest of the app fits in
-# memory; every other device builds them and drops the empty fallback
-# (:noTouchGames).
+# Every game is playable with buttons, so none is hidden on button-only watches.
 #
 # Heavy games (see CustomMainMenuView.HEAVY_GAMES / Games.HAS_HEAVY_GAMES) -
 # currently Bowling and Invaders, the two largest always-on games - are the
@@ -13,9 +9,9 @@ project.manifest = manifest.xml
 # app still fits; every other device builds them normally and drops the
 # empty fallback (:noHeavyGames).
 #
-# Big games (see CustomMainMenuView.BIG_GAMES / Games.HAS_BIG_GAMES) -
-# currently Chess and Checkers, touch-only games too large for 128KB devices - are left
-# out (:bigGames) on every 128KB-or-smaller device, touch or not.
+# Big games (see CustomMainMenuView.BIG_GAMES / Games.HAS_BIG_GAMES) - the games
+# too large for 128KB devices (Chess, Checkers, Draw, Minesweeper, Reversi, Bubble
+# Pop, Road Hop) - are left out (:bigGames) on every 128KB-or-smaller device.
 #
 # Every game class is also annotated (:extendedCode): on API 5.1+ devices its
 # code lives in extended code space and is paged in on demand, so only the
@@ -26,53 +22,53 @@ project.manifest = manifest.xml
 # Gyro games (Tilt Maze, Balance Ball; see Games.HAS_GYRO_GAMES) are left out
 # on devices without a gyroscope: those devices exclude gyroGames, and the rest
 # exclude noGyroGames. The device list comes from the SDK (maxGyroRate).
-base.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;noGyroGames
+base.excludeAnnotations = noHeavyGames;noBigGames;noGyroGames;noMediumGames
 # 128KB touch device: keep touch games, drop the big and heavy ones.
-venusq.excludeAnnotations = noTouchGames;heavyGames;bigGames;gyroGames
+venusq.excludeAnnotations = heavyGames;bigGames;gyroGames;noMediumGames
 # 128KB non-touch devices: touch games would be hidden anyway, so drop their code.
-enduro.excludeAnnotations = touchGames;noHeavyGames;bigGames;noGyroGames
-fenix6.excludeAnnotations = touchGames;noHeavyGames;bigGames;noGyroGames
-fenix6s.excludeAnnotations = touchGames;noHeavyGames;bigGames;noGyroGames
-fr245.excludeAnnotations = touchGames;noHeavyGames;bigGames;gyroGames
-fr55.excludeAnnotations = touchGames;noHeavyGames;bigGames;gyroGames
-instinct3solar45mm.excludeAnnotations = touchGames;noHeavyGames;bigGames;noGyroGames
-instincte40mm.excludeAnnotations = touchGames;noHeavyGames;bigGames;gyroGames
-instincte45mm.excludeAnnotations = touchGames;noHeavyGames;bigGames;gyroGames
+enduro.excludeAnnotations = noHeavyGames;bigGames;noGyroGames;mediumGames
+fenix6.excludeAnnotations = noHeavyGames;bigGames;noGyroGames;mediumGames
+fenix6s.excludeAnnotations = noHeavyGames;bigGames;noGyroGames;mediumGames
+fr245.excludeAnnotations = noHeavyGames;bigGames;gyroGames;noMediumGames
+fr55.excludeAnnotations = noHeavyGames;bigGames;gyroGames;noMediumGames
+instinct3solar45mm.excludeAnnotations = noHeavyGames;bigGames;noGyroGames;mediumGames
+instincte40mm.excludeAnnotations = noHeavyGames;bigGames;gyroGames;noMediumGames
+instincte45mm.excludeAnnotations = noHeavyGames;bigGames;gyroGames;noMediumGames
 # 96KB non-touch devices: also drop the heavy games.
-descentg1.excludeAnnotations = touchGames;heavyGames;bigGames;gyroGames
-instinct2.excludeAnnotations = touchGames;heavyGames;bigGames;gyroGames
-instinct2s.excludeAnnotations = touchGames;heavyGames;bigGames;gyroGames
-instinct2x.excludeAnnotations = touchGames;heavyGames;bigGames;gyroGames
-instinctcrossover.excludeAnnotations = touchGames;heavyGames;bigGames;gyroGames
+descentg1.excludeAnnotations = heavyGames;bigGames;gyroGames;mediumGames
+instinct2.excludeAnnotations = heavyGames;bigGames;gyroGames;mediumGames
+instinct2s.excludeAnnotations = heavyGames;bigGames;gyroGames;mediumGames
+instinct2x.excludeAnnotations = heavyGames;bigGames;gyroGames;mediumGames
+instinctcrossover.excludeAnnotations = heavyGames;bigGames;gyroGames;mediumGames
 # Other devices without a gyroscope: the base set, with gyro games left out.
-approachs50.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-edge1030.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-edge1030bontrager.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-edge1030plus.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-edge530.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-edge830.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-edgemtb.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fenix5plus.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fenix5splus.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fenix5xplus.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr165.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr165m.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr170.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr170m.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr245m.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr70.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr745.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr945.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-fr945lte.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-legacyherocaptainmarvel.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-legacyherofirstavenger.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-legacysagadarthvader.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-legacysagarey.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-venu.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-venud.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-venusq2.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-venusq2m.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-venusqm.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-vivoactive4.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-vivoactive4s.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
-vivoactive5.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;gyroGames
+approachs50.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+edge1030.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+edge1030bontrager.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+edge1030plus.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+edge530.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+edge830.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+edgemtb.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fenix5plus.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fenix5splus.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fenix5xplus.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr165.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr165m.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr170.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr170m.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr245m.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr70.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr745.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr945.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+fr945lte.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+legacyherocaptainmarvel.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+legacyherofirstavenger.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+legacysagadarthvader.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+legacysagarey.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+venu.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+venud.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+venusq2.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+venusq2m.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+venusqm.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+vivoactive4.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+vivoactive4s.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames
+vivoactive5.excludeAnnotations = noHeavyGames;noBigGames;gyroGames;noMediumGames

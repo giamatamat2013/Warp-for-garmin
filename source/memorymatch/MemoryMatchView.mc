@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class MemoryMatchView extends WatchUi.View {
 
     private const BEST_KEY = "memorymatch_best";
@@ -29,6 +29,7 @@ class MemoryMatchView extends WatchUi.View {
     private var _pending as Array<Number>;
     private var _moves as Number = 0;
     private var _won as Boolean = false;
+    private var _cursor as Number = 0;
     private var _best as Number?;
 
     function initialize() {
@@ -69,6 +70,7 @@ class MemoryMatchView extends WatchUi.View {
         _pending = [];
         _moves = 0;
         _won = false;
+        _cursor = 0;
         _rows = (total + COLS - 1) / COLS;
     }
 
@@ -115,7 +117,44 @@ class MemoryMatchView extends WatchUi.View {
         if (idx >= _values.size()) {
             return;
         }
+        _cursor = idx;
+        flipCard(idx);
+    }
 
+    // Buttons: UP/DOWN step through the cards in order (reaches every card even
+    // with only two keys), LEFT/RIGHT move one column, ENTER flips the card.
+    function stepCursor(delta as Number) as Void {
+        var idx = _cursor + delta;
+        if (idx < 0) {
+            idx = 0;
+        } else if (idx >= _values.size()) {
+            idx = _values.size() - 1;
+        }
+        _cursor = idx;
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        var col = _cursor % COLS + delta;
+        if (col < 0 || col >= COLS) {
+            return;
+        }
+        var idx = (_cursor / COLS) * COLS + col;
+        if (idx < _values.size()) {
+            _cursor = idx;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function pressCursor() as Void {
+        if (_won) {
+            resetGame();
+            return;
+        }
+        flipCard(_cursor);
+    }
+
+    private function flipCard(idx as Number) as Void {
         if (_pending.size() == 2) {
             hidePending();
         }
@@ -197,6 +236,10 @@ class MemoryMatchView extends WatchUi.View {
             }
             i++;
         }
+
+        // Button cursor: a yellow frame around the selected card.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(_boardLeft + (_cursor % COLS) * _cellSize + 1, _boardTop + (_cursor / COLS) * _cellSize + 1, _cellSize - 2, _cellSize - 2, 4);
     }
 
 }

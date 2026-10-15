@@ -4,7 +4,7 @@ import Toybox.Timer;
 import Toybox.Math;
 import Toybox.Lang;
 
-(:touchGames :extendedCode)
+(:mediumGames :extendedCode)
 class WhackView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "whack_best";
@@ -24,6 +24,7 @@ class WhackView extends WatchUi.View {
     private var _moleIndex as Number = -1;
     private var _moleVisible as Boolean = false;
     private var _moleCountdown as Number = 0;
+    private var _cursor as Number = 0;
 
     private var _score as Number = 0;
     private var _highScore as Number = 0;
@@ -141,13 +142,47 @@ class WhackView extends WatchUi.View {
         if (col < 0 || col > 2 || row < 0 || row > 2) {
             return;
         }
-        var idx = row * 3 + col;
-        if (_moleVisible && idx == _moleIndex) {
+        _cursor = row * 3 + col;
+        whackCursor();
+    }
+
+    // Buttons: UP/DOWN step through the holes in order (reaches every hole even
+    // with only two keys), LEFT/RIGHT move one column, ENTER whacks.
+    function stepCursor(delta as Number) as Void {
+        var idx = _cursor + delta;
+        if (idx < 0) {
+            idx = 0;
+        } else if (idx > 8) {
+            idx = 8;
+        }
+        _cursor = idx;
+        WatchUi.requestUpdate();
+    }
+
+    function moveColumn(delta as Number) as Void {
+        var col = _cursor % 3 + delta;
+        if (col >= 0 && col <= 2) {
+            _cursor = (_cursor / 3) * 3 + col;
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function pressCursor() as Void {
+        if (!_roundActive) {
+            startRound();
+            return;
+        }
+        whackCursor();
+    }
+
+    private function whackCursor() as Void {
+        if (_moleVisible && _cursor == _moleIndex) {
             _score += 1;
             _moleVisible = false;
             _moleIndex = -1;
             _moleCountdown = randomGapTicks();
         }
+        WatchUi.requestUpdate();
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -175,6 +210,12 @@ class WhackView extends WatchUi.View {
             }
             r++;
         }
+
+        // Button cursor: a yellow ring around the selected hole.
+        var cursorX = _boardLeft + (_cursor % 3) * _cellSize + _cellSize / 2;
+        var cursorY = _boardTop + (_cursor / 3) * _cellSize + _cellSize / 2;
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(cursorX, cursorY, holeRadius + 2);
 
         if (!_roundActive) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
