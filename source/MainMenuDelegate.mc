@@ -17,15 +17,7 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
     // for unsupported devices in Warp_for_garminApp.getInitialView() instead of
     // raising the requirement for everyone.
     function select(id as Symbol) as Void {
-        if (!Games.isUnlocked(id)) {
-            var info = new ProInfoView();
-            WatchUi.pushView(info, new ProInfoDelegate(), WatchUi.SLIDE_LEFT);
-            return;
-        }
         _view.markPlayed(id);
-        if (selectProGame(id)) {
-            return;
-        }
         if (selectTouchGame(id)) {
             return;
         }
@@ -66,22 +58,6 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
             var view = new TiltMazeView();
             WatchUi.pushView(view, new TiltMazeDelegate(view), WatchUi.SLIDE_LEFT);
         }
-    }
-
-    // Pro-only games (Games.PRO_ONLY); their code only exists in the paid build.
-    (:pro)
-    private function selectProGame(id as Symbol) as Boolean {
-        if (id == :item_skyjump) {
-            var view = new SkyJumpView();
-            WatchUi.pushView(view, new SkyJumpDelegate(view), WatchUi.SLIDE_LEFT);
-            return true;
-        }
-        return false;
-    }
-
-    (:lite)
-    private function selectProGame(id as Symbol) as Boolean {
-        return false;
     }
 
     // Games in Games.HAS_HEAVY_GAMES (currently Bowling, Invaders - the

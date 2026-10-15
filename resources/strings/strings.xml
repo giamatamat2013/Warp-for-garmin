@@ -9,8 +9,6 @@
     <string id="game_breakout">Breakout</string>
     <string id="game_tictactoe">Tic-Tac-Toe</string>
     <string id="game_simon">Simon</string>
-    <string id="game_skyjump">Sky Jump</string>
-    <string id="skyjump_over">Fell!</string>
     <string id="game_dino">Dino Runner</string>
     <string id="game_tetris">Tetris</string>
     <string id="game_balanceball">Balance Ball</string>
@@ -47,10 +45,6 @@
     <string id="menu_label_speed_fast">Fast</string>
     <string id="menu_label_speed_very_fast">Very Fast</string>
 
-    <string id="pro_title">Warp Pro</string>
-    <string id="pro_body">This game is in Warp Pro:\nall games, new\ngames first.\nSearch "Warp Pro"\nin the Connect IQ Store.</string>
-    <string id="pro_hint">Tap to go back</string>
-    <string id="AppNamePro">Warp Pro</string>
     <string id="menu_label_settings">Settings</string>
     <string id="menu_label_reset">Reset Game</string>
     <string id="board_size_5x5">5x5</string>

@@ -195,15 +195,6 @@ class CustomMainMenuView extends WatchUi.View {
         var iconY = rowTop + 8;
         GameIcons.draw(dc, item, iconX, iconY, iconColor);
 
-        if (!Games.isUnlocked(Games.IDS[item] as Symbol)) {
-            // Padlock badge for games that need Warp Pro.
-            var lx = tileX + tileWidth - 16;
-            var ly = rowTop + 10;
-            dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(lx, ly + 5, 10, 8);
-            dc.drawArc(lx + 5, ly + 5, 4, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
-        }
-
         var textColor = isSelected ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY;
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(tileX + tileWidth / 2, rowTop + TILE_HEIGHT - 18, Graphics.FONT_XTINY, _labels[item], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
