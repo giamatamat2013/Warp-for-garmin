@@ -31,7 +31,7 @@ module BoardMetrics {
         if (isRoundScreen()) {
             var r = width / 2.0;
             var dy = bottomY - height / 2.0;
-            var halfChord = (r * r - dy * dy > 0.0) ? Math.sqrt(r * r - dy * dy) : 0.0;
+            var halfChord = (r * r - dy * dy > 0.0) ? Math.sqrt(r * r - dy * dy).toFloat() : 0.0;
             minX = r - halfChord + margin;
             maxX = r + halfChord - w - margin;
         }

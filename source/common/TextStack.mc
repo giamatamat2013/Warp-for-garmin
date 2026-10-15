@@ -10,13 +10,13 @@ module TextStack {
         var heights = [] as Array<Number>;
         var total = (texts.size() - 1) * gap;
         for (var i = 0; i < texts.size(); i++) {
-            var h = dc.getFontHeight(fonts[i]);
+            var h = dc.getFontHeight(fonts[i] as Graphics.FontDefinition);
             heights.add(h);
             total += h;
         }
         var y = cy - total / 2;
         for (var i = 0; i < texts.size(); i++) {
-            dc.drawText(cx, y, fonts[i], texts[i], Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, y, fonts[i] as Graphics.FontDefinition, texts[i], Graphics.TEXT_JUSTIFY_CENTER);
             y += heights[i] + gap;
         }
     }

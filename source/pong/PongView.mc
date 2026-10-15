@@ -185,7 +185,7 @@ class PongView extends WatchUi.View {
     // Capped at 0.75 of the ball's speed so it never runs up the court edge to
     // edge, and the total speed stays the same.
     private function bounceFromPaddle(paddleY as Float) as Void {
-        var speed = Math.sqrt(_ballVelX * _ballVelX + _ballVelY * _ballVelY);
+        var speed = Math.sqrt(_ballVelX * _ballVelX + _ballVelY * _ballVelY).toFloat();
         var offset = (_ballY - paddleY) / (PADDLE_HEIGHT / 2.0);
         if (offset > 1.0) {
             offset = 1.0;
@@ -194,7 +194,7 @@ class PongView extends WatchUi.View {
         }
         var vy = offset * speed * 0.75 + randomFloat(-0.15, 0.15);
         var rest = speed * speed - vy * vy;
-        var vxMag = (rest > 0.0) ? Math.sqrt(rest) : 0.0;
+        var vxMag = (rest > 0.0) ? Math.sqrt(rest).toFloat() : 0.0;
         _ballVelX = (_ballVelX > 0) ? -vxMag : vxMag;
         _ballVelY = vy;
     }
