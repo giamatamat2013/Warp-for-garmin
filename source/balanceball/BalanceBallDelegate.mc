@@ -6,6 +6,9 @@ class BalanceBallDelegate extends WatchUi.BehaviorDelegate {
 
     private const NUDGE = 60.0;
     private var _view as BalanceBallView;
+    // START switches UP/DOWN between vertical and horizontal nudges on
+    // button-only watches without LEFT/RIGHT keys.
+    private var _horizontal as Boolean = false;
 
     function initialize(view as BalanceBallView) {
         BehaviorDelegate.initialize();
@@ -17,15 +20,15 @@ class BalanceBallDelegate extends WatchUi.BehaviorDelegate {
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
         var key = keyEvent.getKey();
         if (key == WatchUi.KEY_UP) {
-            _view.nudge(0.0, -NUDGE);
+            if (_horizontal) { _view.nudge(-NUDGE, 0.0); } else { _view.nudge(0.0, -NUDGE); }
         } else if (key == WatchUi.KEY_DOWN) {
-            _view.nudge(0.0, NUDGE);
+            if (_horizontal) { _view.nudge(NUDGE, 0.0); } else { _view.nudge(0.0, NUDGE); }
         } else if (key == WatchUi.KEY_LEFT) {
             _view.nudge(-NUDGE, 0.0);
         } else if (key == WatchUi.KEY_RIGHT) {
             _view.nudge(NUDGE, 0.0);
-        } else if (key == WatchUi.KEY_ENTER) {
-            _view.resetGame();
+        } else if (key == WatchUi.KEY_ENTER || key == WatchUi.KEY_START) {
+            _horizontal = !_horizontal;
         } else {
             return false;
         }

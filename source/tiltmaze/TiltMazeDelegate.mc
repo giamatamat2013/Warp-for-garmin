@@ -5,6 +5,9 @@ import Toybox.WatchUi;
 class TiltMazeDelegate extends WatchUi.BehaviorDelegate {
 
     private var _view as TiltMazeView;
+    // Button-only watches (no LEFT/RIGHT keys): START switches UP/DOWN
+    // between vertical and horizontal nudges.
+    private var _horizontal as Boolean = false;
 
     function initialize(view as TiltMazeView) {
         BehaviorDelegate.initialize();
@@ -14,10 +17,10 @@ class TiltMazeDelegate extends WatchUi.BehaviorDelegate {
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
         var key = keyEvent.getKey();
         if (key == WatchUi.KEY_UP) {
-            _view.nudge(0.0, -18.0);
+            if (_horizontal) { _view.nudge(-18.0, 0.0); } else { _view.nudge(0.0, -18.0); }
             return true;
         } else if (key == WatchUi.KEY_DOWN) {
-            _view.nudge(0.0, 18.0);
+            if (_horizontal) { _view.nudge(18.0, 0.0); } else { _view.nudge(0.0, 18.0); }
             return true;
         } else if (key == WatchUi.KEY_LEFT) {
             _view.nudge(-18.0, 0.0);
@@ -26,7 +29,7 @@ class TiltMazeDelegate extends WatchUi.BehaviorDelegate {
             _view.nudge(18.0, 0.0);
             return true;
         } else if (key == WatchUi.KEY_ENTER || key == WatchUi.KEY_START) {
-            _view.resetGame();
+            _horizontal = !_horizontal;
             return true;
         }
         return false;

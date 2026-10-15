@@ -16,6 +16,7 @@ class BalanceBallView extends WatchUi.View {
     private const BASE_TICK_MS = 50;
     private const TILT_ACCEL = 900.0; // px/s^2 at full tilt deflection
     private const DAMPING = 0.985;
+    private const DRIFT_ACCEL = 260.0; // px/s^2 push when there is no accelerometer
 
     private var _boundaryFraction as Float = 0.85;
     private var _speedMultiplier as Float = 0.55;
@@ -36,6 +37,13 @@ class BalanceBallView extends WatchUi.View {
     private var _accelY as Number = 0;
     private var _calX as Number = 0;
     private var _calY as Number = 0;
+    // False until the first accelerometer reading arrives. Some watches (e.g.
+    // Forerunner 55) never deliver one; without it the ball never moved and
+    // the best score could be reached by doing nothing.
+    private var _hasAccel as Boolean = false;
+    private var _driftX as Float = 0.0;
+    private var _driftY as Float = 0.0;
+    private var _driftTicks as Number = 0;
 
     private var _elapsedMs as Number = 0;
     private var _highScoreMs as Number = 0;
@@ -82,6 +90,7 @@ class BalanceBallView extends WatchUi.View {
         _vy = 0.0;
         _elapsedMs = 0;
         _fallen = false;
+        _driftTicks = 0;
         calibrate();
         WatchUi.requestUpdate();
     }
@@ -98,6 +107,7 @@ class BalanceBallView extends WatchUi.View {
         if (accel != null) {
             _accelX = accel[0];
             _accelY = accel[1];
+            _hasAccel = true;
         }
     }
 
@@ -149,6 +159,19 @@ class BalanceBallView extends WatchUi.View {
         // should roll the ball up the screen (negative Dc y), not down.
         _vx += tiltX * TILT_ACCEL * _speedMultiplier * dt;
         _vy -= tiltY * TILT_ACCEL * _speedMultiplier * dt;
+        // Without an accelerometer the ball is pushed in a changing random
+        // direction and the player counters it with the buttons/taps.
+        if (!_hasAccel) {
+            if (_driftTicks <= 0) {
+                var angle = Math.rand() % 360 * Math.PI / 180.0;
+                _driftX = Math.cos(angle);
+                _driftY = Math.sin(angle);
+                _driftTicks = 20;
+            }
+            _driftTicks--;
+            _vx += _driftX * DRIFT_ACCEL * _speedMultiplier * dt;
+            _vy += _driftY * DRIFT_ACCEL * _speedMultiplier * dt;
+        }
         _vx *= DAMPING;
         _vy *= DAMPING;
 

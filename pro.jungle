@@ -1,0 +1,48 @@
+project.manifest = manifest-pro.xml
+
+# This is the FREE listing (original app id, keeps its store rating): every
+# existing game stays free. The paid "Warp Pro" listing is pro.jungle +
+# manifest-pro.xml: same code, plus the Pro-only games (Games.PRO_ONLY) that
+# are shown locked here as an upsell. See docs/MONETIZATION.md.
+#
+# Touch-only games (see CustomMainMenuView.TOUCH_ONLY_GAMES) are hidden on
+# non-touch devices anyway. On low-memory non-touch devices their code is left
+# out of the build entirely (:touchGames) so the rest of the app fits in
+# memory; every other device builds them and drops the empty fallback
+# (:noTouchGames).
+#
+# Heavy games (see CustomMainMenuView.HEAVY_GAMES / Games.HAS_HEAVY_GAMES) -
+# currently Bowling and Invaders, the two largest always-on games - are the
+# same idea: on the lowest-memory devices their code is left out of the
+# build entirely (:heavyGames) instead of just hidden at runtime, so the
+# app still fits; every other device builds them normally and drops the
+# empty fallback (:noHeavyGames).
+#
+# Big games (see CustomMainMenuView.BIG_GAMES / Games.HAS_BIG_GAMES) -
+# currently Chess and Checkers, touch-only games too large for 128KB devices - are left
+# out (:bigGames) on every 128KB-or-smaller device, touch or not.
+#
+# Every game class is also annotated (:extendedCode): on API 5.1+ devices its
+# code lives in extended code space and is paged in on demand, so only the
+# menu stays in the app heap instead of every game at once. Older devices
+# ignore the annotation (with a compiler warning) and keep the code in the
+# heap, so never add extendedCode to excludeAnnotations - that would drop the
+# games entirely.
+base.excludeAnnotations = noTouchGames;noHeavyGames;noBigGames;lite
+# 128KB touch device: keep touch games, drop the big and heavy ones.
+venusq.excludeAnnotations = noTouchGames;heavyGames;bigGames;lite
+# 128KB non-touch devices: touch games would be hidden anyway, so drop their code.
+enduro.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+fenix6.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+fenix6s.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+fr245.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+fr55.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+instinct3solar45mm.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+instincte40mm.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+instincte45mm.excludeAnnotations = touchGames;noHeavyGames;bigGames;lite
+# 96KB non-touch devices: also drop the heavy games.
+descentg1.excludeAnnotations = touchGames;heavyGames;bigGames;lite
+instinct2.excludeAnnotations = touchGames;heavyGames;bigGames;lite
+instinct2s.excludeAnnotations = touchGames;heavyGames;bigGames;lite
+instinct2x.excludeAnnotations = touchGames;heavyGames;bigGames;lite
+instinctcrossover.excludeAnnotations = touchGames;heavyGames;bigGames;lite

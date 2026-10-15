@@ -20,29 +20,34 @@ Current default discovery order:
 2. Breakout
 3. Memory Match
 4. Space Invaders
-5. Whack-a-Mole
-6. Racing
-7. Gravity Flip
-8. Asteroid Dodge
-9. Bowling
-10. Connect Four
-11. DVD Bounce
-12. Tetris
-13. 2048
-14. Minesweeper
-15. Word Rush
-16. Flappy Bird
-17. Dino Runner
-18. Tilt Maze
-19. 15 Puzzle
-20. Pong
-21. Snake
-22. Simon
-23. Balance Ball
-24. Reversi
-25. Checkers
-26. Chess
-27. Tic-Tac-Toe
+5. Sky Jump (Warp Pro only)
+6. Whack-a-Mole
+7. Racing
+8. Gravity Flip
+9. Asteroid Dodge
+10. Bowling
+11. Connect Four
+12. DVD Bounce
+13. Tetris
+14. 2048
+15. Minesweeper
+16. Word Rush
+17. Flappy Bird
+18. Dino Runner
+19. Tilt Maze
+20. 15 Puzzle
+21. Pong
+22. Snake
+23. Simon
+24. Balance Ball
+25. Reversi
+26. Checkers
+27. Chess
+28. Tic-Tac-Toe
 
 If the new game is more appealing to a new user than an existing entry, adjust the priorities of the affected games so the order remains intentional.
 
+
+## Free vs Pro builds
+
+`monkey.jungle` + `manifest.xml` is the free listing (original app id); `pro.jungle` + `manifest-pro.xml` is the paid "Warp Pro" listing. Pro-only games go in `Games.PRO_ONLY`, their classes get `(:pro :extendedCode)`, and they need a `selectProGame()` branch. See `docs/MONETIZATION.md`.

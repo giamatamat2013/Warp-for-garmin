@@ -28,14 +28,29 @@ module Games {
     (:noBigGames)
     const HAS_BIG_GAMES = false;
 
-    const IDS = [:item_draw, :item_breakout, :item_memorymatch, :item_invaders, :item_whack,
+    // Free vs paid build (monkey.jungle vs pro.jungle, see
+    // docs/MONETIZATION.md). The paid "Warp Pro" build is compiled with the
+    // (:pro) constant; the free build excludes it, and games in PRO_ONLY open
+    // an upgrade screen there. All games released so far stay free.
+    (:pro)
+    const IS_PRO = true;
+    (:lite)
+    const IS_PRO = false;
+
+    const PRO_ONLY = [:item_skyjump];
+
+    function isUnlocked(id as Symbol) as Boolean {
+        return IS_PRO || PRO_ONLY.indexOf(id) < 0;
+    }
+
+    const IDS = [:item_draw, :item_breakout, :item_memorymatch, :item_invaders, :item_skyjump, :item_whack,
         :item_racing, :item_gravityflip, :item_asteroid, :item_bowling, :item_connect4,
         :item_dvd, :item_tetris, :item_2048, :item_minesweeper, :item_wordrush, :item_flappy, :item_dino,
         :item_tiltmaze, :item_slidepuzzle, :item_pong, :item_snake, :item_simon,
         :item_balanceball, :item_reversi, :item_checkers, :item_chess, :item_tictactoe];
 
     // Stable storage keys for recent-play tracking; never rename.
-    const KEYS = ["draw", "breakout", "memorymatch", "invaders", "whack",
+    const KEYS = ["draw", "breakout", "memorymatch", "invaders", "skyjump", "whack",
         "racing", "gravityflip", "asteroid", "bowling", "connect4",
         "dvd", "tetris", "2048", "minesweeper", "wordrush", "flappy", "dino",
         "tiltmaze", "slidepuzzle", "pong", "snake", "simon",
@@ -43,7 +58,7 @@ module Games {
 
     function labels() as Array<ResourceId> {
         return [Rez.Strings.game_draw, Rez.Strings.game_breakout, Rez.Strings.game_memorymatch,
-            Rez.Strings.game_invaders, Rez.Strings.game_whack, Rez.Strings.game_racing,
+            Rez.Strings.game_invaders, Rez.Strings.game_skyjump, Rez.Strings.game_whack, Rez.Strings.game_racing,
             Rez.Strings.game_gravityflip, Rez.Strings.game_asteroid, Rez.Strings.game_bowling,
             Rez.Strings.game_connect4, Rez.Strings.game_dvd, Rez.Strings.game_tetris, Rez.Strings.game_2048,
             Rez.Strings.game_minesweeper, Rez.Strings.game_wordrush, Rez.Strings.game_flappy,

@@ -14,7 +14,10 @@ class CustomMainMenuView extends WatchUi.View {
     private const ICON_BOX = 38;
     private const GRID_MARGIN = 4;
     private const GRID_GAP = 4;
-    private const TOUCH_ONLY_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris, :item_draw, :item_wordrush, :item_checkers];
+    private const TOUCH_ONLY_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris, :item_draw, :item_wordrush, :item_checkers,
+        // No key handling at all (tap/drag only); on button-only watches such
+        // as the Forerunner 55 they showed up but could not be played.
+        :item_memorymatch, :item_whack, :item_connect4, :item_minesweeper, :item_slidepuzzle, :item_reversi, :item_bowling];
     // Kept in sync with the (:heavyGames) annotation - see Games.HAS_HEAVY_GAMES.
     private const HEAVY_GAMES = [:item_bowling, :item_invaders];
     // Kept in sync with the (:bigGames) annotation - see Games.HAS_BIG_GAMES.
@@ -191,6 +194,15 @@ class CustomMainMenuView extends WatchUi.View {
         var iconX = tileX + (tileWidth - ICON_BOX) / 2;
         var iconY = rowTop + 8;
         GameIcons.draw(dc, item, iconX, iconY, iconColor);
+
+        if (!Games.isUnlocked(Games.IDS[item] as Symbol)) {
+            // Padlock badge for games that need Warp Pro.
+            var lx = tileX + tileWidth - 16;
+            var ly = rowTop + 10;
+            dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(lx, ly + 5, 10, 8);
+            dc.drawArc(lx + 5, ly + 5, 4, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+        }
 
         var textColor = isSelected ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY;
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
