@@ -9,8 +9,10 @@ import Toybox.Lang;
 class BowlingView extends WatchUi.View {
 
     private const NUM_PINS = 10;
-    private const BALL_RADIUS = 5;
-    private const PIN_RADIUS = 4;
+    // Ball and pin sizes scale with the screen (set in onLayout): fixed pixel
+    // sizes made the pins tiny and hard to hit on big round displays.
+    private var _ballRadius as Number = 5;
+    private var _pinRadius as Number = 4;
     private const FRICTION = 0.05;
     private const MIN_SPEED = 0.4;
     private const PULL_SCALE = 0.12;
@@ -117,7 +119,18 @@ class BowlingView extends WatchUi.View {
 
         var pinSpacing = _width / 16;
         var rowSpacing = pinSpacing * 8 / 5;
-        _chainRadius = (pinSpacing * 1.5).toFloat();
+        _pinRadius = pinSpacing * 3 / 10;
+        if (_pinRadius < 3) {
+            _pinRadius = 3;
+        }
+        _ballRadius = pinSpacing * 2 / 5;
+        if (_ballRadius < 4) {
+            _ballRadius = 4;
+        }
+        // Must reach the pins one row behind (diagonal, about 1.68 spacings
+        // away); with 1.5 a falling pin could never reach them, so only
+        // pins touched directly by the ball ever fell.
+        _chainRadius = (pinSpacing * 1.9).toFloat();
 
         var rowCounts = [4, 3, 2, 1] as Array<Number>;
         var centerX = _width / 2;
@@ -393,7 +406,7 @@ class BowlingView extends WatchUi.View {
             if (_pinState[i] == PIN_STANDING) {
                 var dx = _ballX - _pinX[i];
                 var dy = _ballY - _pinY[i];
-                var limit = (BALL_RADIUS + PIN_RADIUS).toFloat();
+                var limit = (_ballRadius + _pinRadius).toFloat();
                 if (dx * dx + dy * dy <= limit * limit) {
                     knockDown(i, dirX, dirY);
                 }
@@ -459,7 +472,9 @@ class BowlingView extends WatchUi.View {
                 var dist = Math.sqrt(ndx * ndx + ndy * ndy).toFloat();
                 if (dist > 0.0 && dist <= _chainRadius) {
                     var dot = (ndx * _pinFallDirX[i] + ndy * _pinFallDirY[i]) / dist;
-                    if (dot > 0.3) {
+                    // Most, not all, neighbors in the cone go down, so a
+                    // head-pin hit is usually but not always a strike.
+                    if (dot > 0.3 && (Math.rand() % 100).abs() < 80) {
                         knockDown(j, _pinFallDirX[i], _pinFallDirY[i]);
                     }
                 }
@@ -576,23 +591,23 @@ class BowlingView extends WatchUi.View {
         var state = _pinState[i];
         if (state == PIN_STANDING) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(_pinX[i].toNumber(), _pinY[i].toNumber(), PIN_RADIUS);
+            dc.fillCircle(_pinX[i].toNumber(), _pinY[i].toNumber(), _pinRadius);
             return;
         }
 
-        var slide = PIN_RADIUS * 1.8;
+        var slide = _pinRadius * 1.8;
         if (state == PIN_FALLING) {
             var t = _pinFallProgress[i];
             var drawX = _pinX[i] + _pinFallDirX[i] * t * slide;
             var drawY = _pinY[i] + _pinFallDirY[i] * t * slide;
-            var r = PIN_RADIUS * (1.0 - t * 0.5);
+            var r = _pinRadius * (1.0 - t * 0.5);
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(drawX.toNumber(), drawY.toNumber(), r.toNumber());
         } else {
             var drawX = _pinX[i] + _pinFallDirX[i] * slide;
             var drawY = _pinY[i] + _pinFallDirY[i] * slide;
             dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(drawX.toNumber(), drawY.toNumber(), (PIN_RADIUS * 0.5).toNumber());
+            dc.fillCircle(drawX.toNumber(), drawY.toNumber(), (_pinRadius * 0.5).toNumber());
         }
     }
 
@@ -640,7 +655,7 @@ class BowlingView extends WatchUi.View {
         }
 
         dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), BALL_RADIUS);
+        dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), _ballRadius);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
