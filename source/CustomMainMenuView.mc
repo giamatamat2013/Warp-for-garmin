@@ -18,10 +18,12 @@ class CustomMainMenuView extends WatchUi.View {
     // Kept in sync with the (:bigGames) annotation - see Games.HAS_BIG_GAMES.
     private const BIG_GAMES = [:item_chess, :item_checkers, :item_draw, :item_minesweeper, :item_bubblepop, :item_hoproad, :item_reversi];
     // Kept in sync with the (:mediumGames) annotation - see Games.HAS_MEDIUM_GAMES.
-    private const MEDIUM_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris, :item_wordrush,
+    private const MEDIUM_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris,
         :item_memorymatch, :item_whack, :item_connect4, :item_slidepuzzle];
     // Kept in sync with the (:gyroGames) annotation - see Games.HAS_GYRO_GAMES.
     private const GYRO_GAMES = [:item_tiltmaze, :item_balanceball];
+    // Kept in sync with the (:extraGames) annotation - see Games.HAS_EXTRA_GAMES.
+    private const EXTRA_GAMES = [:item_dvd, :item_gravityflip, :item_catch, :item_lightsout, :item_skyjump];
 
     private var _items as Array<Number> = [];   // indices into Games, in display order
     private var _labels as Array<String> = [];  // parallel to Games.IDS
@@ -43,7 +45,8 @@ class CustomMainMenuView extends WatchUi.View {
             if ((Games.HAS_MEDIUM_GAMES || MEDIUM_GAMES.indexOf(Games.IDS[i]) < 0) &&
                 (Games.HAS_HEAVY_GAMES || HEAVY_GAMES.indexOf(Games.IDS[i]) < 0) &&
                 (Games.HAS_BIG_GAMES || BIG_GAMES.indexOf(Games.IDS[i]) < 0) &&
-                (Games.HAS_GYRO_GAMES || GYRO_GAMES.indexOf(Games.IDS[i]) < 0)) {
+                (Games.HAS_GYRO_GAMES || GYRO_GAMES.indexOf(Games.IDS[i]) < 0) &&
+                (Games.HAS_EXTRA_GAMES || EXTRA_GAMES.indexOf(Games.IDS[i]) < 0)) {
                 _items.add(i);
             }
         }

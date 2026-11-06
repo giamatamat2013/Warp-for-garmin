@@ -7,7 +7,7 @@ import Toybox.Lang;
 // Endless vertical jumper. The jumper bounces on its own; steer it
 // left/right (UP/DOWN keys on button-only watches, left/right taps on touch
 // screens) and climb as high as possible. Falling off the bottom ends the run.
-(:extendedCode)
+(:extraGames :extendedCode)
 class SkyJumpView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "skyjump_high";

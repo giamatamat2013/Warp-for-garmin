@@ -23,6 +23,9 @@ class FlappyView extends WatchUi.View {
     private var _centerX as Float = 0.0;
     private var _centerY as Float = 0.0;
     private var _radius as Float = 0.0;
+    private var _scale as Float = 1.0;
+    private var _birdR as Number = 7;
+    private var _pipeW as Number = 16;
 
     private var _birdX as Float = 0.0;
     private var _birdY as Float = 0.0;
@@ -57,11 +60,26 @@ class FlappyView extends WatchUi.View {
         _centerY = _height / 2.0;
         _radius = (_width < _height ? _width : _height) / 2.0;
         _isRound = (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND);
+        _scale = screenScale(_width, _height);
+        _birdR = (BIRD_RADIUS * _scale).toNumber();
+        _pipeW = (PIPE_WIDTH * _scale).toNumber();
         _birdX = _width * 0.3;
         var corridor = verticalHalfRangeAt(_birdX) * 2.0;
         _baseGapHeight = corridor * 0.5;
         _gapHeight = _baseGapHeight * _gapMultiplier;
         resetGame();
+    }
+
+    // Sprites and physics grow with the screen: 1.0 up to 240 px, then up to 2.0.
+    private function screenScale(w as Number, h as Number) as Float {
+        var m = (w < h ? w : h) / 240.0;
+        if (m < 1.0) {
+            return 1.0;
+        }
+        if (m > 2.0) {
+            return 2.0;
+        }
+        return m;
     }
 
     function setGapMultiplier(gapMultiplier as Float) as Void {
@@ -78,7 +96,7 @@ class FlappyView extends WatchUi.View {
     }
 
     private function pipeSpacing() as Number {
-        return (BASE_PIPE_SPACING * _spacingMultiplier).toNumber();
+        return (BASE_PIPE_SPACING * _spacingMultiplier * _scale).toNumber();
     }
 
     // Half the vertical space available at horizontal position x, accounting
@@ -150,22 +168,22 @@ class FlappyView extends WatchUi.View {
             resetGame();
             return;
         }
-        _birdVelY = FLAP_VELOCITY;
+        _birdVelY = FLAP_VELOCITY * _scale;
     }
 
     private function updateGame() as Void {
-        _birdVelY += GRAVITY;
+        _birdVelY += GRAVITY * _scale;
         _birdY += _birdVelY;
 
         var range = verticalHalfRangeAt(_birdX);
         var top = _centerY - range;
         var bottom = _centerY + range;
-        if (_birdY - BIRD_RADIUS <= top || _birdY + BIRD_RADIUS >= bottom) {
+        if (_birdY - _birdR <= top || _birdY + _birdR >= bottom) {
             markGameOver();
             return;
         }
 
-        var pipeSpeed = BASE_PIPE_SPEED * _speedMultiplier;
+        var pipeSpeed = BASE_PIPE_SPEED * _speedMultiplier * _scale;
         var i = 0;
         while (i < _pipeX.size()) {
             _pipeX[i] = _pipeX[i] - pipeSpeed;
@@ -174,7 +192,7 @@ class FlappyView extends WatchUi.View {
 
         // Spawn a new pipe once the last one has cleared enough space.
         if (_pipeX.size() == 0 || _pipeX[_pipeX.size() - 1] <= _width - pipeSpacing()) {
-            spawnPipe(_width.toFloat() + PIPE_WIDTH);
+            spawnPipe(_width.toFloat() + _pipeW);
         }
 
         // Drop pipes that have scrolled fully off-screen, scoring passed ones.
@@ -187,18 +205,18 @@ class FlappyView extends WatchUi.View {
             var gapY = _pipeGapY[i];
             var passed = _pipePassed[i];
 
-            if (!passed && px + PIPE_WIDTH < _birdX) {
+            if (!passed && px + _pipeW < _birdX) {
                 passed = true;
                 _score += 1;
             }
 
-            if (_birdX + BIRD_RADIUS > px && _birdX - BIRD_RADIUS < px + PIPE_WIDTH) {
-                if (_birdY - BIRD_RADIUS < gapY - _gapHeight / 2.0 || _birdY + BIRD_RADIUS > gapY + _gapHeight / 2.0) {
+            if (_birdX + _birdR > px && _birdX - _birdR < px + _pipeW) {
+                if (_birdY - _birdR < gapY - _gapHeight / 2.0 || _birdY + _birdR > gapY + _gapHeight / 2.0) {
                     markGameOver();
                 }
             }
 
-            if (px + PIPE_WIDTH >= 0) {
+            if (px + _pipeW >= 0) {
                 kept.add(px);
                 keptGap.add(gapY);
                 keptPassed.add(passed);
@@ -216,7 +234,7 @@ class FlappyView extends WatchUi.View {
     private function drawBird(dc as Dc) as Void {
         var x = _birdX.toNumber();
         var y = _birdY.toNumber();
-        var r = BIRD_RADIUS;
+        var r = _birdR;
 
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x, y, r);
@@ -257,8 +275,8 @@ class FlappyView extends WatchUi.View {
             var bottom = (_centerY + range).toNumber();
             var gapTop = (gapY - _gapHeight / 2.0).toNumber();
             var gapBottom = (gapY + _gapHeight / 2.0).toNumber();
-            dc.fillRectangle(px, top, PIPE_WIDTH, gapTop - top);
-            dc.fillRectangle(px, gapBottom, PIPE_WIDTH, bottom - gapBottom);
+            dc.fillRectangle(px, top, _pipeW, gapTop - top);
+            dc.fillRectangle(px, gapBottom, _pipeW, bottom - gapBottom);
             i++;
         }
 

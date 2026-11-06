@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-(:extendedCode)
+(:extraGames :extendedCode)
 class CatchDelegate extends WatchUi.BehaviorDelegate {
 
     private var _view as CatchView;

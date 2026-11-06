@@ -30,10 +30,10 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         if (selectGyroGame(id)) {
             return;
         }
-        if (id == :item_dvd) {
-            var view = new DvdView();
-            WatchUi.pushView(view, new DvdDelegate(view), WatchUi.SLIDE_LEFT);
-        } else if (id == :item_pong) {
+        if (selectExtraGame(id)) {
+            return;
+        }
+        if (id == :item_pong) {
             var view = new PongView();
             WatchUi.pushView(view, new PongDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_flappy) {
@@ -51,6 +51,17 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_asteroid) {
             var view = new AsteroidView();
             WatchUi.pushView(view, new AsteroidDelegate(view), WatchUi.SLIDE_LEFT);
+        }
+    }
+
+    // Games in Games.HAS_EXTRA_GAMES (see CustomMainMenuView.EXTRA_GAMES): always-on
+    // games left out only on the 64KB API 1.4 watches, where the menu would
+    // otherwise leave no memory to start a game (see monkey.jungle).
+    (:extraGames)
+    private function selectExtraGame(id as Symbol) as Boolean {
+        if (id == :item_dvd) {
+            var view = new DvdView();
+            WatchUi.pushView(view, new DvdDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_gravityflip) {
             var view = new GravityFlipView();
             WatchUi.pushView(view, new GravityFlipDelegate(view), WatchUi.SLIDE_LEFT);
@@ -63,7 +74,15 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_skyjump) {
             var view = new SkyJumpView();
             WatchUi.pushView(view, new SkyJumpDelegate(view), WatchUi.SLIDE_LEFT);
+        } else {
+            return false;
         }
+        return true;
+    }
+
+    (:noExtraGames)
+    private function selectExtraGame(id as Symbol) as Boolean {
+        return false;
     }
 
     // Games in Games.HAS_HEAVY_GAMES (currently Bowling, Invaders - the
@@ -164,9 +183,6 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_tetris) {
             var view = new TetrisView();
             WatchUi.pushView(view, new TetrisDelegate(view), WatchUi.SLIDE_LEFT);
-        } else if (id == :item_wordrush) {
-            var view = new WordRushView();
-            WatchUi.pushView(view, new WordRushDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_memorymatch) {
             var view = new MemoryMatchView();
             WatchUi.pushView(view, new MemoryMatchDelegate(view), WatchUi.SLIDE_LEFT);

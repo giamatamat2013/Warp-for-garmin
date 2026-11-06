@@ -38,7 +38,7 @@ class ConnectFourView extends WatchUi.View {
     }
 
     private function resetCells() as Void {
-        _cells = new [COLS * ROWS];
+        _cells = new Array<Number>[COLS * ROWS];
         var i = 0;
         while (i < _cells.size()) {
             _cells[i] = EMPTY;

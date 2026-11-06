@@ -45,7 +45,7 @@ class ReversiView extends WatchUi.View {
     }
 
     private function resetCells() as Void {
-        _cells = new [SIZE * SIZE];
+        _cells = new Array<Number>[SIZE * SIZE];
         var i = 0;
         while (i < _cells.size()) {
             _cells[i] = EMPTY;

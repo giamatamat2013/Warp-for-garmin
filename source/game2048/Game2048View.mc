@@ -3,7 +3,6 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
-import Toybox.Application.Storage;
 
 (:mediumGames :extendedCode)
 class Game2048View extends WatchUi.View {
@@ -48,7 +47,7 @@ class Game2048View extends WatchUi.View {
 
     // Returns true if a saved game was found and restored.
     private function loadSavedGame() as Boolean {
-        var save = Storage.getValue(SAVE_KEY);
+        var save = HighScores.load(SAVE_KEY);
         if (save == null) {
             return false;
         }
@@ -61,7 +60,7 @@ class Game2048View extends WatchUi.View {
     }
 
     private function saveGame() as Void {
-        Storage.setValue(SAVE_KEY, {
+        HighScores.save(SAVE_KEY, {
             "gridSize" => _gridSize,
             "grid" => _grid,
             "score" => _score,

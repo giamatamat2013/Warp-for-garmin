@@ -5,7 +5,7 @@ import Toybox.Math;
 
 // Lights Out: press a light to flip it and the lights above, below, and beside it.
 // Turn every light off to clear the board. Fewer moves is better.
-(:extendedCode)
+(:extraGames :extendedCode)
 class LightsOutView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "lightsout_best";

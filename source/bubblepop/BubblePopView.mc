@@ -62,7 +62,7 @@ class BubblePopView extends WatchUi.View {
     }
 
     function resetGame() as Void {
-        _grid = new [ROWS * COLS];
+        _grid = new Array<Number>[ROWS * COLS];
         var i = 0;
         while (i < _grid.size()) {
             _grid[i] = EMPTY;

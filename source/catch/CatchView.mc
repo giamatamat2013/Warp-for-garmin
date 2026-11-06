@@ -7,7 +7,7 @@ import Toybox.Math;
 // Catch: slide the basket under falling fruit. Each fruit caught scores a point;
 // each fruit that reaches the ground costs a life. The fruit falls faster as the
 // score climbs.
-(:extendedCode)
+(:extraGames :extendedCode)
 class CatchView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "catch_high";

@@ -11,8 +11,8 @@ class DinoView extends WatchUi.View {
     private const HIGH_SCORE_KEY = "dino_high";
     private const GRAVITY = 0.9;
     private const JUMP_VELOCITY = -11.0;
-    private const DINO_SIZE = 14;
-    private const OBSTACLE_WIDTH = 10;
+    private const DINO_BASE_SIZE = 14;
+    private const OBSTACLE_BASE_WIDTH = 10;
     private const OBSTACLE_MIN_HEIGHT = 14;
     private const OBSTACLE_MAX_HEIGHT = 30;
     private const BASE_SPEED = 3.5;
@@ -24,6 +24,9 @@ class DinoView extends WatchUi.View {
     private var _centerX as Float = 0.0;
     private var _centerY as Float = 0.0;
     private var _radius as Float = 0.0;
+    private var _scale as Float = 1.0;
+    private var _dinoSize as Number = 14;
+    private var _obW as Number = 10;
 
     private var _dinoX as Float = 0.0;
     private var _groundY as Float = 0.0;
@@ -53,6 +56,18 @@ class DinoView extends WatchUi.View {
         _highScore = HighScores.get(HIGH_SCORE_KEY);
     }
 
+    // Sprites and physics grow with the screen: 1.0 up to 240 px, then up to 2.0.
+    private function screenScale(w as Number, h as Number) as Float {
+        var m = (w < h ? w : h) / 240.0;
+        if (m < 1.0) {
+            return 1.0;
+        }
+        if (m > 2.0) {
+            return 2.0;
+        }
+        return m;
+    }
+
     function setSpawnFrequency(spawnGapMultiplier as Float) as Void {
         _spawnGapMultiplier = spawnGapMultiplier;
     }
@@ -72,6 +87,9 @@ class DinoView extends WatchUi.View {
         _centerY = _height / 2.0;
         _radius = (_width < _height ? _width : _height) / 2.0;
         _isRound = (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND);
+        _scale = screenScale(_width, _height);
+        _dinoSize = (DINO_BASE_SIZE * _scale).toNumber();
+        _obW = (OBSTACLE_BASE_WIDTH * _scale).toNumber();
         _dinoX = _width * 0.2;
         _groundY = _centerY + verticalHalfRangeAt(_dinoX) - 4.0;
         resetGame();
@@ -92,14 +110,14 @@ class DinoView extends WatchUi.View {
     }
 
     function resetGame() as Void {
-        _dinoY = _groundY - DINO_SIZE;
+        _dinoY = _groundY - _dinoSize;
         _dinoVelY = 0.0;
         _isJumping = false;
         _obstacleX = [];
         _obstacleHeight = [];
         _obstaclePassed = [];
         _spawnCooldown = 30;
-        _speed = BASE_SPEED * _speedMultiplier;
+        _speed = BASE_SPEED * _speedMultiplier * _scale;
         _score = 0;
         _gameOver = false;
         WatchUi.requestUpdate();
@@ -111,7 +129,7 @@ class DinoView extends WatchUi.View {
             return;
         }
         if (!_isJumping) {
-            _dinoVelY = JUMP_VELOCITY;
+            _dinoVelY = JUMP_VELOCITY * _scale;
             _isJumping = true;
         }
     }
@@ -142,8 +160,8 @@ class DinoView extends WatchUi.View {
     }
 
     private function spawnObstacle() as Void {
-        var minH = (OBSTACLE_MIN_HEIGHT * _heightMultiplier).toNumber();
-        var maxH = (OBSTACLE_MAX_HEIGHT * _heightMultiplier).toNumber();
+        var minH = (OBSTACLE_MIN_HEIGHT * _heightMultiplier * _scale).toNumber();
+        var maxH = (OBSTACLE_MAX_HEIGHT * _heightMultiplier * _scale).toNumber();
         if (maxH <= minH) {
             maxH = minH + 1;
         }
@@ -156,18 +174,18 @@ class DinoView extends WatchUi.View {
 
     private function updateGame() as Void {
         if (_isJumping) {
-            _dinoVelY += GRAVITY;
+            _dinoVelY += GRAVITY * _scale;
             _dinoY += _dinoVelY;
-            if (_dinoY >= _groundY - DINO_SIZE) {
-                _dinoY = _groundY - DINO_SIZE;
+            if (_dinoY >= _groundY - _dinoSize) {
+                _dinoY = _groundY - _dinoSize;
                 _dinoVelY = 0.0;
                 _isJumping = false;
             }
         }
 
-        var maxSpeed = BASE_MAX_SPEED * _speedMultiplier;
+        var maxSpeed = BASE_MAX_SPEED * _speedMultiplier * _scale;
         if (_speed < maxSpeed) {
-            _speed += 0.0025;
+            _speed += 0.0025 * _scale;
         }
 
         _spawnCooldown -= 1;
@@ -184,18 +202,18 @@ class DinoView extends WatchUi.View {
             var oh = _obstacleHeight[i];
             var passed = _obstaclePassed[i];
 
-            if (!passed && ox + OBSTACLE_WIDTH < _dinoX) {
+            if (!passed && ox + _obW < _dinoX) {
                 passed = true;
                 _score += 1;
             }
 
-            if (_dinoX + DINO_SIZE > ox && _dinoX < ox + OBSTACLE_WIDTH) {
-                if (_dinoY + DINO_SIZE > _groundY - oh) {
+            if (_dinoX + _dinoSize > ox && _dinoX < ox + _obW) {
+                if (_dinoY + _dinoSize > _groundY - oh) {
                     markGameOver();
                 }
             }
 
-            if (ox + OBSTACLE_WIDTH >= 0) {
+            if (ox + _obW >= 0) {
                 kept.add(ox);
                 keptHeight.add(oh);
                 keptPassed.add(passed);
@@ -212,7 +230,7 @@ class DinoView extends WatchUi.View {
     private function drawDino(dc as Dc) as Void {
         var x = _dinoX.toNumber();
         var y = _dinoY.toNumber();
-        var s = DINO_SIZE;
+        var s = _dinoSize;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
         // Body/torso.
@@ -236,13 +254,13 @@ class DinoView extends WatchUi.View {
     // plain green rectangle.
     private function drawCactus(dc as Dc, ox as Number, topY as Number, oh as Number) as Void {
         dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
-        var trunkW = OBSTACLE_WIDTH / 2;
-        var trunkX = ox + (OBSTACLE_WIDTH - trunkW) / 2;
+        var trunkW = _obW / 2;
+        var trunkX = ox + (_obW - trunkW) / 2;
         dc.fillRectangle(trunkX, topY, trunkW, oh);
 
         var armY = topY + oh / 3;
         var armH = oh / 3;
-        var armW = OBSTACLE_WIDTH / 4;
+        var armW = _obW / 4;
         if (armW < 2) {
             armW = 2;
         }
@@ -251,8 +269,8 @@ class DinoView extends WatchUi.View {
         dc.fillRectangle(ox, armY - armH / 2, armW, armH);
         // Right arm, mirrored.
         var rightArmX = trunkX + trunkW;
-        dc.fillRectangle(rightArmX, armY + armH / 2, ox + OBSTACLE_WIDTH - rightArmX, armW);
-        dc.fillRectangle(ox + OBSTACLE_WIDTH - armW, armY - armH / 2, armW, armH);
+        dc.fillRectangle(rightArmX, armY + armH / 2, ox + _obW - rightArmX, armW);
+        dc.fillRectangle(ox + _obW - armW, armY - armH / 2, armW, armH);
     }
 
     function onUpdate(dc as Dc) as Void {

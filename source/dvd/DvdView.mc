@@ -7,7 +7,7 @@ import Toybox.Lang;
 // DVD logo screensaver: the logo drifts around a frame, changes colour on
 // every bounce, and the goal is to catch it kissing a corner. A bounce that
 // lands within CORNER_SLACK pixels of the other wall counts as a corner hit.
-(:extendedCode)
+(:extraGames :extendedCode)
 class DvdView extends WatchUi.View {
 
     private const HIGH_SCORE_KEY = "dvd_high";

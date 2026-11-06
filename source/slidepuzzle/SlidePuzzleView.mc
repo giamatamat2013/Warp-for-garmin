@@ -51,7 +51,7 @@ class SlidePuzzleView extends WatchUi.View {
 
     private function shuffle() as Void {
         var total = _n * _n;
-        _cells = new [total];
+        _cells = new Array<Number>[total];
         var i = 0;
         while (i < total - 1) {
             _cells[i] = i + 1;

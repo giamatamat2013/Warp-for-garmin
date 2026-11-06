@@ -40,7 +40,6 @@ module GameIcons {
         "R=;99RF;99R4D99R=D99",  // tetris
         "r22@@rF4<<r6H88rDD@@",  // 2048
         "L>2>TLH2HTL2>T>L2HTHCCC5",  // minesweeper
-        "r22@@rD2@@r2D@@rDD@@L5:>:LG:P:L5L>LLGLPL",  // wordrush
         "R308<R3I8<CIA6P3O?UAOD",  // flappy
         "R7;?<RC399R9G49RBG49P37=1;7B",  // dino
         "R4N<3RFF<3R8><3C>74",  // skyjump

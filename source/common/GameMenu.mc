@@ -20,31 +20,90 @@ module GameMenu {
 
     // Main menu: one entry per setting (each opens its options), then Reset.
     function open(view as Object, settings as Array<Array>) as Void {
-        var menu = new WatchUi.Menu2({:title => Rez.Strings.menu_label_settings});
+        var menu = newMenu(Rez.Strings.menu_label_settings);
         var n = settings.size();
         for (var i = 0; i < n; i++) {
-            menu.addItem(new WatchUi.MenuItem(settings[i][0] as ResourceId, null, IDS[i], {}));
+            addItem(menu, settings[i][0] as ResourceId, IDS[i]);
         }
-        menu.addItem(new WatchUi.MenuItem(Rez.Strings.menu_label_reset, null, IDS[n], {}));
-        WatchUi.pushView(menu, new GameMenuDelegate(view, settings, null), WatchUi.SLIDE_UP);
+        addItem(menu, Rez.Strings.menu_label_reset, IDS[n]);
+        show(menu, view, settings, null);
     }
 
     // A single setting's options, followed by Reset when shown as the main menu.
     function openOptions(view as Object, setting as Array, withReset as Boolean) as Void {
-        var menu = new WatchUi.Menu2({:title => setting[0] as ResourceId});
+        var menu = newMenu(setting[0] as ResourceId);
         var labels = setting[2] as Array;
         var n = labels.size();
         for (var i = 0; i < n; i++) {
-            menu.addItem(new WatchUi.MenuItem(labels[i] as ResourceId, null, IDS[i], {}));
+            addItem(menu, labels[i] as ResourceId, IDS[i]);
         }
         if (setting.size() > 4) {
-            menu.addItem(new WatchUi.MenuItem(Rez.Strings.board_size_custom, null, IDS[n], {}));
+            addItem(menu, Rez.Strings.board_size_custom, IDS[n]);
             n++;
         }
         if (withReset) {
-            menu.addItem(new WatchUi.MenuItem(Rez.Strings.menu_label_reset, null, IDS[n], {}));
+            addItem(menu, Rez.Strings.menu_label_reset, IDS[n]);
         }
-        WatchUi.pushView(menu, new GameMenuDelegate(view, null, setting), WatchUi.SLIDE_UP);
+        show(menu, view, null, setting);
+    }
+
+    // Menu2 (not the old Menu): it scrolls with UP/DOWN and selects with START on
+    // button-only watches such as the Forerunner 55, where picking anything but
+    // the first difficulty was reported to be impossible.
+    (:modernApi)
+    function newMenu(title as ResourceId) as Object {
+        return new WatchUi.Menu2({:title => title});
+    }
+    (:modernApi)
+    function addItem(menu as Object, label as ResourceId, id as Symbol) as Void {
+        (menu as WatchUi.Menu2).addItem(new WatchUi.MenuItem(label, null, id, {}));
+    }
+    (:modernApi)
+    function show(menu as Object, view as Object, settings as Array<Array>?, setting as Array?) as Void {
+        WatchUi.pushView(menu as WatchUi.Menu2, new GameMenuDelegate(view, settings, setting), WatchUi.SLIDE_UP);
+    }
+
+    // Menu2 only exists from API 3.0. Watches whose firmware can be older
+    // (:legacyApi builds, see monkey.jungle) get the classic Menu instead.
+    (:legacyApi)
+    function newMenu(title as ResourceId) as Object {
+        var menu = new WatchUi.Menu();
+        menu.setTitle(WatchUi.loadResource(title) as String);
+        return menu;
+    }
+    (:legacyApi)
+    function addItem(menu as Object, label as ResourceId, id as Symbol) as Void {
+        (menu as WatchUi.Menu).addItem(WatchUi.loadResource(label) as String, id);
+    }
+    (:legacyApi)
+    function show(menu as Object, view as Object, settings as Array<Array>?, setting as Array?) as Void {
+        WatchUi.pushView(menu as WatchUi.Menu, new GameMenuLegacyDelegate(view, settings, setting), WatchUi.SLIDE_UP);
+    }
+
+    // Runs the chosen entry; the menu itself is already closed.
+    function choose(view as Object, settings as Array<Array>?, setting as Array?, id as Symbol) as Void {
+        var i = IDS.indexOf(id);
+        if (settings != null) {
+            if (i >= 0 && i < settings.size()) {
+                openOptions(view, settings[i], false);
+            } else {
+                (view as Resettable).resetGame();
+            }
+            return;
+        }
+
+        var s = setting as Array;
+        var values = s[3] as Array;
+        var setter = view.method(s[1] as Symbol);
+        if (i >= 0 && i < values.size()) {
+            setter.invoke(values[i]);
+        } else if (s.size() > 4 && i == values.size()) {
+            var k = s[4] as Array<Number>;
+            var keypad = new NumberKeypadView(WatchUi.loadResource(s[0] as ResourceId) as String, k[0], k[1], k[2]);
+            WatchUi.pushView(keypad, new NumberKeypadDelegate(keypad, setter as Method(value as Number) as Void), WatchUi.SLIDE_UP);
+        } else {
+            (view as Resettable).resetGame();
+        }
     }
 
     function speed(values as Array) as Array {
@@ -65,9 +124,7 @@ module GameMenu {
     }
 }
 
-// Menu2 (not the old Menu): it scrolls with UP/DOWN and selects with START on
-// button-only watches such as the Forerunner 55, where picking anything but
-// the first difficulty was reported to be impossible.
+(:modernApi)
 class GameMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _view as Object;
@@ -82,31 +139,30 @@ class GameMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        var i = GameMenu.IDS.indexOf(item.getId() as Symbol);
         // Menu2 never closes itself.
         WatchUi.popView(WatchUi.SLIDE_DOWN);
-        var settings = _settings;
-        if (settings != null) {
-            if (i >= 0 && i < settings.size()) {
-                GameMenu.openOptions(_view, settings[i], false);
-            } else {
-                (_view as GameMenu.Resettable).resetGame();
-            }
-            return;
-        }
+        GameMenu.choose(_view, _settings, _setting, item.getId() as Symbol);
+    }
 
-        var s = _setting as Array;
-        var values = s[3] as Array;
-        var setter = _view.method(s[1] as Symbol);
-        if (i >= 0 && i < values.size()) {
-            setter.invoke(values[i]);
-        } else if (s.size() > 4 && i == values.size()) {
-            var k = s[4] as Array<Number>;
-            var keypad = new NumberKeypadView(WatchUi.loadResource(s[0] as ResourceId) as String, k[0], k[1], k[2]);
-            WatchUi.pushView(keypad, new NumberKeypadDelegate(keypad, setter as Method(value as Number) as Void), WatchUi.SLIDE_UP);
-        } else {
-            (_view as GameMenu.Resettable).resetGame();
-        }
+}
+
+(:legacyApi)
+class GameMenuLegacyDelegate extends WatchUi.MenuInputDelegate {
+
+    private var _view as Object;
+    private var _settings as Array<Array>?;
+    private var _setting as Array?;
+
+    function initialize(view as Object, settings as Array<Array>?, setting as Array?) {
+        MenuInputDelegate.initialize();
+        _view = view;
+        _settings = settings;
+        _setting = setting;
+    }
+
+    // The classic Menu closes itself before this runs.
+    function onMenuItem(item as Symbol) as Void {
+        GameMenu.choose(_view, _settings, _setting, item);
     }
 
 }
