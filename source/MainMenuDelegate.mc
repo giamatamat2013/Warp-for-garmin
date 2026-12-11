@@ -33,7 +33,10 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         if (selectExtraGame(id)) {
             return;
         }
-        if (id == :item_pong) {
+        if (id == :item_pimemory) {
+            var view = new PiMemoryView();
+            WatchUi.pushView(view, new PiMemoryDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_pong) {
             var view = new PongView();
             WatchUi.pushView(view, new PongDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_flappy) {

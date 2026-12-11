@@ -22,6 +22,18 @@ project.manifest = manifest.xml
 # Gyro games (Tilt Maze, Balance Ball; see Games.HAS_GYRO_GAMES) are left out
 # on devices without a gyroscope: those devices exclude gyroGames, and the rest
 # exclude noGyroGames. The device list comes from the SDK (maxGyroRate).
+# Pi Memory's digits are a JSON resource, which watches below API 3.0 do not support;
+# they use a short built-in string instead (see PiMemoryView.loadDigits).
+base.resourcePath = $(base.resourcePath);resources-pi
+d2bravo.resourcePath = resources
+d2bravo_titanium.resourcePath = resources
+fenix3.resourcePath = resources
+fenix3_hr.resourcePath = resources
+fr230.resourcePath = resources
+fr235.resourcePath = resources
+fr630.resourcePath = resources
+fr920xt.resourcePath = resources
+vivoactive.resourcePath = resources
 base.excludeAnnotations = noHeavyGames;noBigGames;noGyroGames;noMediumGames;legacyApi;noExtraGames
 # 128KB touch device: keep touch games, drop the big and heavy ones.
 venusq.excludeAnnotations = noHeavyGames;bigGames;gyroGames;mediumGames;legacyApi;noExtraGames

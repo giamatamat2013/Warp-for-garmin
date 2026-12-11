@@ -13,6 +13,7 @@ When adding a new game to the main menu:
 - Old watches (API below 3.0) have no `Application.Storage` or `Menu2`: use `HighScores.load()/save()` for storage and `GameMenu.open()` for menus, which switch on the `(:modernApi)` / `(:legacyApi)` annotations.
 - Use `GameMenu.open()` for its settings menu instead of adding menu resources or menu delegate classes.
 - Keep the default order based first on immediate fun and replay value for a new user. Lower indices appear earlier.
+- Pi Memory (`resources-pi/pi.json`, 2000 digits, cut at runtime to freeMemory/8 in `PiMemoryView`): if RAM gets very tight, shorten the digits in that file (trim it last, after other savings).
 - The app must fit 96KB/128KB devices: avoid large inline data (dictionaries, word lists, per-item dictionaries); put data in `resources/jsondata` and load it on demand. Run a full export to check.
 - Put polished, visually engaging games that are fun and easy to understand first. Prefer games that visibly demonstrate effort and replay value over bare-minimum arcade mechanics.
 - Place the new game deliberately in the order. Do not append it automatically to the end.

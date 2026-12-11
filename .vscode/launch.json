@@ -5,9 +5,9 @@
             "type": "monkeyc",
             "request": "launch",
             "name": "Run Current Project in Simulator",
-            "program": "${workspaceFolder}/bin/optimized.prg",
+            "program": "${workspaceFolder}/bin/Warpforgarmin1.prg",
             "manifest": "${workspaceFolder}/manifest.xml",
-            "developerKeyPath": "${workspaceFolder}/developer_key.der",
+            "developerKeyPath": "C:/Users/furst/code/garmin_unified_developer_key.der",
             "compilerOptions": "-w",
             "simulateFirstConnect": false
         }

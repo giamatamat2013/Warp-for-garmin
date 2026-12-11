@@ -9,6 +9,7 @@
     <string id="game_breakout">Breakout</string>
     <string id="game_tictactoe">Tic-Tac-Toe</string>
     <string id="game_simon">Simon</string>
+    <string id="game_pimemory">Pi Memory</string>
     <string id="game_skyjump">Sky Jump</string>
     <string id="skyjump_over">Fell!</string>
     <string id="game_bubblepop">Bubble Pop</string>

@@ -28,6 +28,7 @@ module GameIcons {
         "R1294R;294RE294R1794R;794RE794CCG2R;P?3",  // breakout
         "C::7CL:7CCH7",  // bubblepop
         "Q22??3QC2??3Q2C??3QCC??3",  // memorymatch
+        "R48N4R;<4DRG<4@RGL84",  // pimemory
         "Q86D=3L=6;3LG6I3R8C43RHC43KC>;2CF;2WQ;L?42RAI33",  // invaders
         "c8L6cCL6cNL6CCD7",  // whack
         "Q;3?N4GC:93CK93C:L3CKL3",  // racing
