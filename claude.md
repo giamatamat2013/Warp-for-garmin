@@ -64,7 +64,7 @@ If the new game is more appealing to a new user than an existing entry, adjust t
 ## Public text (store description, review replies, release notes)
 
 - Never write things like "tested only in the simulator".
-- The store description (not only What's New) always keeps the line: "Got an idea? Leave a 5-star review with it and we'll add it!"
+- The store description (not only What's New) always keeps the line: "Got an idea? Leave it in a review and we'll try to add it!"
 
 ## Releasing a version
 
