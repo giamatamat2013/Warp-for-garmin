@@ -27,10 +27,14 @@ module GameIcons {
         "P56Q;FJ7O<?KP36Q;F<M",  // draw
         "R1294R;294RE294R1794R;794RE794CCG2R;P?3",  // breakout
         "C::7CL:7CCH7",  // bubblepop
+        "CCC@KCCC9WcC@3cCF3",  // pool
+        "P3C5QG5GC<G7CJG7P3CFIR=R",  // solitaire
         "Q22??3QC2??3Q2C??3QCC??3",  // memorymatch
         "R48N4R;<4DRG<4@RGL84",  // pimemory
         "Q86D=3L=6;3LG6I3R8C43RHC43KC>;2CF;2WQ;L?42RAI33",  // invaders
+        "r48@JQA4BJ3KP4J;OAJGEA",  // blackjack
         "c8L6cCL6cNL6CCD7",  // whack
+        "r2:>FrG:>FQ;4@N3KCCC5",  // colorclash
         "Q;3?N4GC:93CK93C:L3CKL3",  // racing
         "R35N4R3KN4R>>88L8<8ILM<MI",  // gravityflip
         "C:84CL<6P4CC;PCMJP",  // asteroid

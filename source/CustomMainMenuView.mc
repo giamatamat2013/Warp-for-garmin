@@ -16,7 +16,8 @@ class CustomMainMenuView extends WatchUi.View {
     // Kept in sync with the (:heavyGames) annotation - see Games.HAS_HEAVY_GAMES.
     private const HEAVY_GAMES = [:item_bowling, :item_invaders];
     // Kept in sync with the (:bigGames) annotation - see Games.HAS_BIG_GAMES.
-    private const BIG_GAMES = [:item_chess, :item_checkers, :item_draw, :item_minesweeper, :item_bubblepop, :item_hoproad, :item_reversi];
+    private const BIG_GAMES = [:item_chess, :item_checkers, :item_draw, :item_minesweeper, :item_bubblepop, :item_hoproad, :item_reversi,
+        :item_pool, :item_solitaire, :item_blackjack, :item_colorclash];
     // Kept in sync with the (:mediumGames) annotation - see Games.HAS_MEDIUM_GAMES.
     private const MEDIUM_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris,
         :item_memorymatch, :item_whack, :item_connect4, :item_slidepuzzle];

@@ -16,6 +16,7 @@ class SnakeView extends WatchUi.View {
 
     private var _gridSize as Number = 12;
     private var _speedMultiplier as Float = 1.0;
+    private var _wrap as Boolean = false;
 
     private var _width as Number = 0;
     private var _height as Number = 0;
@@ -66,6 +67,11 @@ class SnakeView extends WatchUi.View {
     // SnakeMenuDelegate.
     function onCustomBoardSize(value as Number) as Void {
         setBoardSize(value);
+    }
+
+    function setWrap(wrap as Boolean) as Void {
+        _wrap = wrap;
+        resetGame();
     }
 
     function setSpeedMultiplier(multiplier as Float) as Void {
@@ -144,6 +150,11 @@ class SnakeView extends WatchUi.View {
             c -= 1;
         } else {
             c += 1;
+        }
+
+        if (_wrap) {
+            r = (r + _gridSize) % _gridSize;
+            c = (c + _gridSize) % _gridSize;
         }
 
         if (r < 0 || r >= _gridSize || c < 0 || c >= _gridSize) {

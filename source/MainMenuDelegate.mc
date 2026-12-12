@@ -133,6 +133,18 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_hoproad) {
             var view = new RoadHopView();
             WatchUi.pushView(view, new RoadHopDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_pool) {
+            var view = new PoolView();
+            WatchUi.pushView(view, new PoolDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_solitaire) {
+            var view = new SolitaireView();
+            WatchUi.pushView(view, new SolitaireDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_blackjack) {
+            var view = new BlackjackView();
+            WatchUi.pushView(view, new BlackjackDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_colorclash) {
+            var view = new ColorClashView();
+            WatchUi.pushView(view, new ColorClashDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_reversi) {
             var view = new ReversiView();
             WatchUi.pushView(view, new ReversiDelegate(view), WatchUi.SLIDE_LEFT);

@@ -31,6 +31,8 @@ class WhackView extends WatchUi.View {
     private var _elapsedTicks as Number = 0;
     private var _roundActive as Boolean = false;
     private var _timer as Timer.Timer?;
+    private var _survival as Boolean = false;
+    private var _lives as Number = 3;
 
     function initialize() {
         View.initialize();
@@ -39,6 +41,16 @@ class WhackView extends WatchUi.View {
 
     function setSpeedMultiplier(multiplier as Float) as Void {
         _speedMultiplier = multiplier;
+    }
+
+    function setSurvival(survival as Boolean) as Void {
+        _survival = survival;
+        _highScore = HighScores.get(bestKey());
+        startRound();
+    }
+
+    private function bestKey() as String {
+        return _survival ? "whack_survival" : HIGH_SCORE_KEY;
     }
 
     function onLayout(dc as Dc) as Void {
@@ -61,6 +73,7 @@ class WhackView extends WatchUi.View {
         _moleIndex = -1;
         _moleVisible = false;
         _moleCountdown = randomGapTicks();
+        _lives = 3;
         _roundActive = true;
         WatchUi.requestUpdate();
     }
@@ -68,12 +81,13 @@ class WhackView extends WatchUi.View {
     private function endRound() as Void {
         _roundActive = false;
         _moleVisible = false;
-        HighScores.submit(HIGH_SCORE_KEY, _score);
-        _highScore = HighScores.get(HIGH_SCORE_KEY);
+        HighScores.submit(bestKey(), _score);
+        _highScore = HighScores.get(bestKey());
     }
 
     private function visibleTicks() as Number {
-        var ticks = (BASE_VISIBLE_TICKS / _speedMultiplier).toNumber();
+        var speed = _survival ? _speedMultiplier * (1.0 + _score * 0.03) : _speedMultiplier;
+        var ticks = (BASE_VISIBLE_TICKS / speed).toNumber();
         return ticks < 5 ? 5 : ticks;
     }
 
@@ -110,7 +124,7 @@ class WhackView extends WatchUi.View {
 
     private function updateGame() as Void {
         _elapsedTicks += 1;
-        if (_elapsedTicks >= ROUND_TICKS) {
+        if (!_survival && _elapsedTicks >= ROUND_TICKS) {
             endRound();
             return;
         }
@@ -121,6 +135,12 @@ class WhackView extends WatchUi.View {
                 _moleVisible = false;
                 _moleIndex = -1;
                 _moleCountdown = randomGapTicks();
+                if (_survival) {
+                    _lives -= 1;
+                    if (_lives <= 0) {
+                        endRound();
+                    }
+                }
             } else {
                 _moleIndex = (Math.rand() % 9).abs();
                 _moleVisible = true;
@@ -190,7 +210,7 @@ class WhackView extends WatchUi.View {
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_width / 2, 2, Graphics.FONT_TINY, "Score: " + _score.toString() + "  Best: " + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(_width / 2, 2, Graphics.FONT_TINY, "Score: " + _score.toString() + (_survival ? "  Lives: " + _lives : "  Best: " + _highScore.toString()), Graphics.TEXT_JUSTIFY_CENTER);
 
         var holeRadius = _cellSize / 2 - 4;
         var r = 0;
@@ -219,7 +239,7 @@ class WhackView extends WatchUi.View {
 
         if (!_roundActive) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, ["Time's Up!", "Score: " + _score.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            TextStack.draw(dc, _width / 2, _height / 2, [_survival ? "Game Over" : "Time's Up!", "Score: " + _score.toString(), "Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_TINY], 6);
         }
     }
 

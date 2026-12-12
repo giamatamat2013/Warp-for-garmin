@@ -34,6 +34,19 @@
     <string id="game_reversi">Reversi</string>
     <string id="game_checkers">Checkers</string>
     <string id="game_chess">Chess</string>
+    <string id="game_pool">8 Ball</string>
+    <string id="game_solitaire">Solitaire</string>
+    <string id="game_blackjack">Blackjack</string>
+    <string id="game_colorclash">Color Clash</string>
+    <string id="menu_label_mode">Mode</string>
+    <string id="mode_draw1">Draw 1</string>
+    <string id="mode_draw3">Draw 3</string>
+    <string id="mode_vs_watch">vs Watch</string>
+    <string id="mode_two_players">2 Players</string>
+    <string id="mode_classic">Classic</string>
+    <string id="mode_no_walls">No Walls</string>
+    <string id="mode_timed">30 Seconds</string>
+    <string id="mode_survival">Survival</string>
 
     <string id="menu_label_difficulty">Difficulty</string>
     <string id="menu_label_gap_size">Gap Size</string>

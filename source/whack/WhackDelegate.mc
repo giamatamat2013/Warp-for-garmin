@@ -37,7 +37,7 @@ class WhackDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onMenu() as Boolean {
-        GameMenu.openOptions(_view, GameMenu.speed([0.7, 0.85, 1.0, 1.25, 1.6]), true);
+        GameMenu.open(_view, [GameMenu.speed([0.7, 0.85, 1.0, 1.25, 1.6]), [Rez.Strings.menu_label_mode, :setSurvival, [Rez.Strings.mode_timed, Rez.Strings.mode_survival], [false, true]]]);
         return true;
     }
 

@@ -24,34 +24,39 @@ Current default discovery order:
 1. Draw
 2. Breakout
 3. Bubble Pop
-4. Memory Match
-5. Space Invaders
-6. Whack-a-Mole
-7. Racing
-8. Gravity Flip
-9. Asteroid Dodge
-10. Road Hop
-11. Bowling
-12. Connect Four
-13. DVD Bounce
-14. Tetris
-15. 2048
-16. Minesweeper
-17. Flappy Bird
-18. Dino Runner
-19. Sky Jump
-20. Catch
-21. Tilt Maze
-22. 15 Puzzle
-23. Lights Out
-24. Pong
-25. Snake
-26. Simon
-27. Balance Ball
-28. Reversi
-29. Checkers
-30. Chess
-31. Tic-Tac-Toe
+4. 8 Ball
+5. Solitaire
+6. Memory Match
+7. Pi Memory
+8. Space Invaders
+9. Blackjack
+10. Whack-a-Mole
+11. Color Clash
+12. Racing
+13. Gravity Flip
+14. Asteroid Dodge
+15. Road Hop
+16. Bowling
+17. Connect Four
+18. DVD Bounce
+19. Tetris
+20. 2048
+21. Minesweeper
+22. Flappy Bird
+23. Dino Runner
+24. Sky Jump
+25. Catch
+26. Tilt Maze
+27. 15 Puzzle
+28. Lights Out
+29. Pong
+30. Snake
+31. Simon
+32. Balance Ball
+33. Reversi
+34. Checkers
+35. Chess
+36. Tic-Tac-Toe
 
 If the new game is more appealing to a new user than an existing entry, adjust the priorities of the affected games so the order remains intentional.
 
@@ -59,9 +64,29 @@ If the new game is more appealing to a new user than an existing entry, adjust t
 ## Public text (store description, review replies, release notes)
 
 - Never write things like "tested only in the simulator".
+- The store description (not only What's New) always keeps the line: "Got an idea? Leave a 5-star review with it and we'll add it!"
 
-## GitHub releases
+## Releasing a version
 
-- Every version published on the Connect IQ store (https://apps.garmin.com/apps/94f228ea-ffbc-4b1c-8e92-7d6d8568280b) gets a matching GitHub release with the same version tag, starting from v12.2.
-- Every release says what's new since the previous version.
-- Attach only the per-device `.prg` files (sideload), zipped. Never attach the `.iq` package, the developer key or `debug.xml`, so nobody can upload the app to the store as their own.
+Store page: https://apps.garmin.com/apps/94f228ea-ffbc-4b1c-8e92-7d6d8568280b. Repo: `giamatamat2013/Warp-for-garmin`. Publish only when the user asks. Do the steps in this order.
+
+1. **Check.** Build a 128KB, a 96KB and a 64KB watch (`fr55`, `instinct2s`, `vivoactive`) with `--build-stats 0` and keep each at or below about 70%. Run the unit tests (`-t`, then `monkeydo <prg> fenix7 /t`). Look at new screens in the simulator.
+2. **Export** (developer key: `C:/Users/furst/code/garmin_unified_developer_key.der`; SDK path is in `%APPDATA%/Garmin/ConnectIQ/current-sdk.cfg`):
+   `java -Xms1g -Dfile.encoding=UTF-8 -jar <sdk>bin/monkeybrains.jar -o bin/Warp-for-garmin-1.iq -f monkey.jungle -y <key> -e -r`
+   Wait for `BUILD SUCCESSFUL` before touching the file.
+3. **Commit and push** to `master`. The message ends with the version, e.g. `(v12.4)`, and `Closes #n` for finished issues.
+4. **GitHub release** with the same version tag (every store version from v12.2 has one). Notes say what's new since the previous version. Attach only the per-device `.prg` files, zipped:
+   extract the `.iq` into an empty folder with `C:/Windows/System32/tar.exe -xf`, run `python tools/pack_sideload.py <folder> Warp-vX.Y-sideload.zip`, then `gh release create vX.Y <zip>`.
+   Never attach the `.iq`, the developer key or `debug.xml`, so nobody can upload the app to the store as their own.
+5. **Upload to the store** in Chrome (the user's logged-in developer account): upload the new version, set the version number, What's New and the description, then "Upload and publish". The `.iq` is over the browser tool's 10MB upload limit, so ask the user to choose the file. The public page can take minutes to hours to show the new version; that is normal.
+6. **Answer the reviews** (below), then close the finished GitHub issues.
+
+## Review replies
+
+- Answer every review that has text. Star-only ratings cannot be replied to.
+- Replies are public and cannot be edited. Changing one means deleting it (the ⋮ menu) and publishing a new one; ask the user before deleting.
+- Reviewers cannot answer a developer reply, so never ask them a question there. If more details are needed, ask them to tap "Contact Developer" on the store page and give their watch model and game.
+- "Friend has more games" / "only a few games": weak watches don't get all the games because it is too heavy for them.
+- Only promise what is in the published version or clearly in the next one. Check which watches actually get a new game before telling someone about it.
+- Feedback emails are answered through the Gmail connector (`connectors` skill), not in Chrome.
+- List all reviews: `https://apps.garmin.com/api/appsLibraryExternalServices/api/asw/apps/94f228ea-ffbc-4b1c-8e92-7d6d8568280b/reviews?pageSize=20&startPageIndex=0&sortType=CreatedDate&ascending=false`; use it to verify replies after publishing.
