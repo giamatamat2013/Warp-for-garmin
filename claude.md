@@ -55,3 +55,13 @@ Current default discovery order:
 
 If the new game is more appealing to a new user than an existing entry, adjust the priorities of the affected games so the order remains intentional.
 
+
+## Public text (store description, review replies, release notes)
+
+- Never write things like "tested only in the simulator".
+
+## GitHub releases
+
+- Every version published on the Connect IQ store (https://apps.garmin.com/apps/94f228ea-ffbc-4b1c-8e92-7d6d8568280b) gets a matching GitHub release with the same version tag, starting from v12.2.
+- Every release says what's new since the previous version.
+- Attach only the per-device `.prg` files (sideload), zipped. Never attach the `.iq` package, the developer key or `debug.xml`, so nobody can upload the app to the store as their own.

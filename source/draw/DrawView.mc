@@ -207,17 +207,27 @@ class DrawView extends WatchUi.View {
         return value > max ? max : value;
     }
 
-    function handleTap(x as Number, y as Number) as Void {
+    function handleTap(x as Number, y as Number) as Boolean {
         var dx = x - (_width / 2);
         var dy = y - 14;
         if (dx * dx + dy * dy <= 144) {
             _colorIndex = (_colorIndex + 1) % COLORS.size();
             WatchUi.requestUpdate();
-            return;
+            return true;
         }
         if (_tool == TOOL_BUCKET) {
             _backgroundColor = currentColor();
             WatchUi.requestUpdate();
+            return true;
+        }
+        return false;
+    }
+
+    function tapStroke(x as Number, y as Number) as Void {
+        if (_dragging) {
+            endStroke(x, y);
+        } else {
+            startStroke(x, y);
         }
     }
 

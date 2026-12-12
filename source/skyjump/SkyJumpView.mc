@@ -175,6 +175,9 @@ class SkyJumpView extends WatchUi.View {
 
         dc.setColor(_gameOver ? Graphics.COLOR_RED : Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(_px, _py, PLAYER_R);
+        // Orange is black on two-colour screens (Instinct): the outline keeps the ball visible.
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(_px, _py, PLAYER_R);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var label = score().toString() + "  Best:" + _highScore.toString();

@@ -30,7 +30,10 @@ class DrawDelegate extends WatchUi.BehaviorDelegate {
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
         var coords = clickEvent.getCoordinates();
-        _view.handleTap(coords[0], coords[1]);
+        // No drag below API 3.3: one tap starts a shape, the next one ends it.
+        if (!_view.handleTap(coords[0], coords[1]) && !(WatchUi has :DragEvent)) {
+            _view.tapStroke(coords[0], coords[1]);
+        }
         return true;
     }
 

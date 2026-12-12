@@ -85,6 +85,7 @@ class BowlingView extends WatchUi.View {
     private var _buttonMode as Boolean = false;
     private var _buttonAngle as Float = 0.0;
     private var _buttonPull as Float = 45.0;
+    private var _powerStep as Boolean = false;  // buttons: aim first, then strength
 
     function initialize() {
         View.initialize();
@@ -315,6 +316,29 @@ class BowlingView extends WatchUi.View {
             _buttonPull = MAX_PULL;
         }
         WatchUi.requestUpdate();
+    }
+
+    // Watches with only UP/DOWN need the same two buttons for aim and strength.
+    function buttonStep(direction as Number) as Void {
+        if (_powerStep) {
+            changePull(direction * -6.0);
+        } else {
+            turnAim(direction * 0.1);
+        }
+    }
+
+    function buttonEnter() as Void {
+        if (_gameOver || _ballMoving) {
+            return;
+        }
+        if (_powerStep) {
+            _powerStep = false;
+            throwBall();
+        } else {
+            _powerStep = true;
+            _buttonMode = true;
+            WatchUi.requestUpdate();
+        }
     }
 
     // Buttons: ENTER throws along the current angle with the current strength.
@@ -652,6 +676,7 @@ class BowlingView extends WatchUi.View {
             dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
             dc.drawLine(startX, startY, startX + (Math.sin(_buttonAngle) * 60.0).toNumber(), startY - (Math.cos(_buttonAngle) * 60.0).toNumber());
             drawPowerMeter(dc, _buttonPull);
+            dc.drawText(_width / 2, _height - 30, Graphics.FONT_XTINY, _powerStep ? "Power" : "Aim", Graphics.TEXT_JUSTIFY_CENTER);
         }
 
         dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);

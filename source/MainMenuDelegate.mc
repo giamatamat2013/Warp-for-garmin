@@ -5,6 +5,7 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
 
     private var _view as CustomMainMenuView;
     private var _lastDragY as Number = 0;
+    private var _dragged as Boolean = false;
 
     function initialize(view as CustomMainMenuView) {
         BehaviorDelegate.initialize();
@@ -223,12 +224,29 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
     function onDrag(dragEvent as WatchUi.DragEvent) as Boolean {
         var y = dragEvent.getCoordinates()[1];
         var type = dragEvent.getType();
+        _dragged = true;
         if (type == WatchUi.DRAG_TYPE_START) {
             _lastDragY = y;
         } else {
             _view.scroll(_lastDragY - y);
             _lastDragY = y;
         }
+        return true;
+    }
+
+    // Drag events need API 3.3. Older touch watches (Vivoactive 3) only send swipes.
+    function onSwipe(swipeEvent as WatchUi.SwipeEvent) as Boolean {
+        var direction = swipeEvent.getDirection();
+        // The first Vivoactive pages with left/right swipes; a right swipe at the top still exits.
+        var forward = direction == WatchUi.SWIPE_UP || direction == WatchUi.SWIPE_LEFT;
+        // Where drags arrive too, the grid has already followed the finger.
+        if (_dragged) {
+            return direction == WatchUi.SWIPE_UP || direction == WatchUi.SWIPE_DOWN;
+        }
+        if (direction == WatchUi.SWIPE_RIGHT && _view.isAtTop()) {
+            return false;
+        }
+        _view.scrollPage(forward ? 1 : -1);
         return true;
     }
 

@@ -23,6 +23,7 @@ class GravityFlipView extends WatchUi.View {
     private var _playerY as Float = 0.0;
     private var _vy as Float = 0.0;
     private var _gravityDown as Boolean = true;
+    private var _flips as Number = 2;  // refilled on landing, so spamming cannot fly
 
     // Platforms: rects [x, y, w, h]
     private var _platX as Array<Float>;
@@ -61,6 +62,7 @@ class GravityFlipView extends WatchUi.View {
 
     function resetGame() as Void {
         _gravityDown = true;
+        _flips = 2;
         _playerY = _height / 2.0;
         _vy = 0.0;
         _speed = BASE_SPEED * _speedMultiplier;
@@ -90,6 +92,10 @@ class GravityFlipView extends WatchUi.View {
             resetGame();
             return;
         }
+        if (_flips == 0) {
+            return;
+        }
+        _flips -= 1;
         _gravityDown = !_gravityDown;
         // give a slight initial push in the new gravity direction if standing on a platform
         _vy = _gravityDown ? 1.0 : -1.0;
@@ -172,6 +178,7 @@ class GravityFlipView extends WatchUi.View {
                     if (playerBottom >= py && playerBottom <= py + ph + _vy + 3.0) {
                         _playerY = py - PLAYER_SIZE;
                         _vy = 0.0;
+                        _flips = 2;
                     }
                 }
             } else if (!_gravityDown && _vy <= 0) {
@@ -181,6 +188,7 @@ class GravityFlipView extends WatchUi.View {
                     if (playerTop <= py + ph && playerTop >= py - (-_vy + 3.0)) {
                         _playerY = py + ph;
                         _vy = 0.0;
+                        _flips = 2;
                     }
                 }
             }

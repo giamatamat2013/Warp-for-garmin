@@ -150,6 +150,16 @@ class CustomMainMenuView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    function isAtTop() as Boolean {
+        return _scrollY == 0;
+    }
+
+    // Scrolls by the whole rows that fit on screen.
+    function scrollPage(direction as Number) as Void {
+        var rows = _height / TILE_HEIGHT;
+        scroll(direction * TILE_HEIGHT * (rows > 1 ? rows : 1));
+    }
+
     private function ensureVisible() as Void {
         var top = (_selected / COLUMNS).toNumber() * TILE_HEIGHT;
         var bottom = top + TILE_HEIGHT;
@@ -200,6 +210,9 @@ class CustomMainMenuView extends WatchUi.View {
         if (isSelected) {
             dc.setColor(Graphics.COLOR_DK_BLUE, Graphics.COLOR_TRANSPARENT);
             dc.fillRoundedRectangle(tileX, rowTop + 2, tileWidth, TILE_HEIGHT - 4, 8);
+            // Dark blue is black on two-colour screens (Instinct): the white frame marks the tile.
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawRoundedRectangle(tileX, rowTop + 2, tileWidth, TILE_HEIGHT - 4, 8);
         } else {
             dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.drawRoundedRectangle(tileX, rowTop + 2, tileWidth, TILE_HEIGHT - 4, 8);
