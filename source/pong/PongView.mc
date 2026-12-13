@@ -62,6 +62,7 @@ class PongView extends WatchUi.View {
     private var _aiScore as Number = 0;
 
     private var _timer as Timer.Timer?;
+    private var _flash as Number = 0; // frames left of the paddle-hit glow
 
     function initialize() {
         View.initialize();
@@ -197,6 +198,7 @@ class PongView extends WatchUi.View {
         var vxMag = (rest > 0.0) ? Math.sqrt(rest).toFloat() : 0.0;
         _ballVelX = (_ballVelX > 0) ? -vxMag : vxMag;
         _ballVelY = vy;
+        _flash = 5;
     }
 
     private function updateGame() as Void {
@@ -278,6 +280,8 @@ class PongView extends WatchUi.View {
         }
     }
 
+    // Older watches are short on memory and keep the plain look.
+    (:legacyApi)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
@@ -290,6 +294,71 @@ class PongView extends WatchUi.View {
         dc.fillRectangle(_playerX.toNumber() - PADDLE_WIDTH / 2, _playerY.toNumber() - half, PADDLE_WIDTH, PADDLE_HEIGHT);
 
         dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), 4);
+    }
+
+    // Neon arena: cyan is the player, pink is the watch.
+    (:modernApi)
+    function onUpdate(dc as Dc) as Void {
+        if (dc has :setAntiAlias) {
+            dc.setAntiAlias(true);
+        }
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
+        var cx = _width / 2;
+        var cy = _height / 2;
+
+        // Court lines and rim.
+        dc.setColor(0x0055AA, Graphics.COLOR_TRANSPARENT);
+        for (var y = _height / 4; y < _height; y += _height / 14) {
+            dc.fillRectangle(cx - 1, y, 3, _height / 28);
+        }
+        dc.setPenWidth(2);
+        dc.drawCircle(cx, cy, _width / 6);
+        dc.setPenWidth(4);
+        if (_isRound) {
+            dc.drawCircle(cx, cy, _radius.toNumber() - 2);
+        } else {
+            dc.drawRectangle(1, 1, _width - 2, _height - 2);
+        }
+        dc.setPenWidth(1);
+
+        var scoreY = _height / 7;
+        var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(0xFF0055, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx - _width / 8, scoreY, Graphics.FONT_NUMBER_MILD, _aiScore.toString(), middle);
+        dc.setColor(0x00FFFF, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx + _width / 8, scoreY, Graphics.FONT_NUMBER_MILD, _playerScore.toString(), middle);
+
+        // The paddle that was just hit flashes white.
+        var aiHit = _flash > 0 && _ballVelX > 0;
+        var playerHit = _flash > 0 && _ballVelX < 0;
+        drawPaddle(dc, _aiX, _aiY, aiHit ? 0xFFFFFF : 0xFF0055, 0x550055);
+        drawPaddle(dc, _playerX, _playerY, playerHit ? 0xFFFFFF : 0x00FFFF, 0x005555);
+        if (_flash > 0) {
+            _flash--;
+        }
+
+        // Comet tail behind the ball, longer while boosting.
+        var boost = _boostActive ? 3.0 : 1.0;
+        dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+        for (var i = 3; i > 0; i--) {
+            dc.fillCircle((_ballX - _ballVelX * boost * i * 1.5).toNumber(),
+                (_ballY - _ballVelY * boost * i * 1.5).toNumber(), 5 - i);
+        }
+        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), 6);
+        dc.setColor(0xFFFFAA, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), 3);
+    }
+
+    (:modernApi)
+    private function drawPaddle(dc as Dc, x as Float, y as Float, color as Number, glow as Number) as Void {
+        var left = x.toNumber() - PADDLE_WIDTH / 2;
+        var top = y.toNumber() - PADDLE_HEIGHT / 2;
+        dc.setColor(glow, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(left - 3, top - 3, PADDLE_WIDTH + 6, PADDLE_HEIGHT + 6, 6);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(left, top, PADDLE_WIDTH, PADDLE_HEIGHT, 3);
     }
 
 }
