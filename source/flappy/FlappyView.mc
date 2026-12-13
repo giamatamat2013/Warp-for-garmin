@@ -259,6 +259,7 @@ class FlappyView extends WatchUi.View {
         dc.fillCircle(x + r / 3, y - r / 2, r / 3);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x + r / 3 + 1, y - r / 2, r / 6);
+        Xmas.draw(dc, :hat, x - r, y - r * 2, r * 2, r * 3 / 2);
     }
 
     (:richGfx)
@@ -274,10 +275,14 @@ class FlappyView extends WatchUi.View {
             var bottom = (_centerY + range).toNumber();
             var gapTop = (gapY - _gapHeight / 2.0).toNumber();
             var gapBottom = (gapY + _gapHeight / 2.0).toNumber();
-            Gfx.tile(dc, px, top, _pipeW, gapTop - top, 0x00FF00, 0xAAFFAA, 0x00AA00);
-            Gfx.tile(dc, px, gapBottom, _pipeW, bottom - gapBottom, 0x00FF00, 0xAAFFAA, 0x00AA00);
-            Gfx.tile(dc, px - 3, gapTop - 8, _pipeW + 6, 8, 0x00FF00, 0xAAFFAA, 0x00AA00);
-            Gfx.tile(dc, px - 3, gapBottom, _pipeW + 6, 8, 0x00FF00, 0xAAFFAA, 0x00AA00);
+            if (Xmas.draw(dc, :cane, px, top, _pipeW, gapTop - top)) {
+                Xmas.draw(dc, :cane, px, gapBottom, _pipeW, bottom - gapBottom);
+            } else {
+                Gfx.tile(dc, px, top, _pipeW, gapTop - top, 0x00FF00, 0xAAFFAA, 0x00AA00);
+                Gfx.tile(dc, px, gapBottom, _pipeW, bottom - gapBottom, 0x00FF00, 0xAAFFAA, 0x00AA00);
+                Gfx.tile(dc, px - 3, gapTop - 8, _pipeW + 6, 8, 0x00FF00, 0xAAFFAA, 0x00AA00);
+                Gfx.tile(dc, px - 3, gapBottom, _pipeW + 6, 8, 0x00FF00, 0xAAFFAA, 0x00AA00);
+            }
             i++;
         }
 

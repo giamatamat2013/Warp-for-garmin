@@ -275,6 +275,8 @@ class ColorClashView extends WatchUi.View {
         var dy = _height * 38 / 100;
         Gfx.tile(dc, dx - w * 3 / 4, dy - h / 3, w * 3 / 2, h * 2 / 3, 0x555555, 0xAAAAAA, 0x000000);
         dc.setColor(_cursor >= _mine.size() ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        Xmas.draw(dc, :gift, dx - w * 3 / 4, dy - h / 3, w * 3 / 2, h * 2 / 3);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(dx, dy, Graphics.FONT_XTINY, "DRAW", center);
 
         var y = _height * 60 / 100;

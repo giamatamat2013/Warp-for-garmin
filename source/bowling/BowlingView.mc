@@ -655,6 +655,9 @@ class BowlingView extends WatchUi.View {
             dc.drawLine(nx - px, ny - py, nx + px, ny + py);
             dc.setPenWidth(1);
         }
+        if (!down) {
+            Xmas.draw(dc, :hat, headX - r, headY - r * 3 / 2, r * 2, r * 3 / 2);
+        }
     }
 
     // Wooden lane between two gutters, with the aiming arrows and foul line.
@@ -688,6 +691,7 @@ class BowlingView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(_laneLeft - 1, 0, 2, _height);
         dc.fillRectangle(_laneRight - 1, 0, 2, _height);
+        Xmas.draw(dc, :lights, 0, 0, _width, _height);
     }
 
     (:richGfx)
@@ -714,6 +718,7 @@ class BowlingView extends WatchUi.View {
         dc.fillCircle(x, y - r / 4, hole);
         dc.fillCircle(x + r * 2 / 5, y - r / 8, hole);
         dc.fillCircle(x + r / 6, y + r / 4, hole);
+        Xmas.draw(dc, :cap, x - r, y - r, r * 2, r * 2);
     }
 
     // Dotted aim line from the ball toward (toX, toY).

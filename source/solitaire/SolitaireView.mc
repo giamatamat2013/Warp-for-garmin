@@ -203,7 +203,7 @@ class SolitaireView extends WatchUi.View {
         dc.fillCircle(_width / 2, _height / 2, _width * 2 / 5);
         dc.setColor(0x107034, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(_width / 2, _height / 2, _width / 4);
-        if (BoardMetrics.isRoundScreen()) {
+        if (!Xmas.scene(dc) && BoardMetrics.isRoundScreen()) {
             var rim = _width / 40 + 1;
             dc.setPenWidth(rim);
             dc.setColor(0x552200, Graphics.COLOR_TRANSPARENT);

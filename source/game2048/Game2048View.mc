@@ -294,6 +294,11 @@ class Game2048View extends WatchUi.View {
 
     private function tileColor(v as Number) as Number {
         if (v <= 0) { return Graphics.COLOR_LT_GRAY; }
+        if (Xmas.on() && v > 4) {
+            var step = 0;
+            for (var n = v; n > 8; n /= 2) { step++; }
+            return [0xAA0000, 0x005500, 0xAA5500][step % 3];
+        }
         if (v == 2) { return Graphics.COLOR_WHITE; }
         if (v == 4) { return Graphics.COLOR_YELLOW; }
         if (v == 8) { return Graphics.COLOR_ORANGE; }

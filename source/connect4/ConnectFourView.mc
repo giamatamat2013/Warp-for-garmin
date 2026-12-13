@@ -288,8 +288,8 @@ class ConnectFourView extends WatchUi.View {
             label = "Draw";
         }
 
-        Gfx.tile(dc, _boardLeft - 4, _boardTop - 4, _cellSize * COLS + 8, _cellSize * ROWS + 8, 0x555555, 0xAAAAAA, 0x000000);
-        dc.setColor(Graphics.COLOR_DK_BLUE, Graphics.COLOR_TRANSPARENT);
+        Gfx.tile(dc, _boardLeft - 4, _boardTop - 4, _cellSize * COLS + 8, _cellSize * ROWS + 8, Xmas.color(0x555555, 0x005500), Xmas.color(0xAAAAAA, 0x00AA00), 0x000000);
+        dc.setColor(Xmas.color(Graphics.COLOR_DK_BLUE, 0x550000), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(_boardLeft + _cursorCol * _cellSize, _boardTop, _cellSize, _cellSize * ROWS);
 
         var radius = _cellSize / 2 - 2;
@@ -297,7 +297,7 @@ class ConnectFourView extends WatchUi.View {
             var cx = _boardLeft + (idx % COLS) * _cellSize + _cellSize / 2;
             var cy = _boardTop + (idx / COLS) * _cellSize + _cellSize / 2;
             if (_cells[idx] == PLAYER) {
-                Gfx.orb(dc, cx, cy, radius, 0x0055FF, 0xAAFFFF, 0x0000AA);
+                Gfx.orb(dc, cx, cy, radius, Xmas.color(0x0055FF, 0xFFAA00), Xmas.color(0xAAFFFF, 0xFFFFAA), Xmas.color(0x0000AA, 0xAA5500));
             } else if (_cells[idx] == AI) {
                 Gfx.orb(dc, cx, cy, radius, 0xFF0000, 0xFFAAAA, 0xAA0000);
             } else {

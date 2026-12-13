@@ -551,9 +551,9 @@ class CheckersView extends WatchUi.View {
                 if (idx == _selected) {
                     dc.setColor(0x0055AA, Graphics.COLOR_TRANSPARENT);
                 } else if (dark) {
-                    dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
+                    dc.setColor(Xmas.color(0x550000, 0x005500), Graphics.COLOR_TRANSPARENT);
                 } else {
-                    dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+                    dc.setColor(Xmas.color(0xFFAA55, 0xFFFFAA), Graphics.COLOR_TRANSPARENT);
                 }
                 dc.fillRectangle(cx, cy, _cellSize, _cellSize);
                 col++;
@@ -581,11 +581,11 @@ class CheckersView extends WatchUi.View {
                     var pcx = _boardLeft + c * _cellSize + _cellSize / 2;
                     var pcy = _boardTop + r * _cellSize + _cellSize / 2;
                     if (isPlayerPiece(v)) {
-                        Gfx.orb(dc, pcx, pcy, radius, 0x0055FF, 0xAAFFFF, 0x0000AA);
+                        Gfx.orb(dc, pcx, pcy, radius, Xmas.color(0x0055FF, 0xFFAA00), Xmas.color(0xAAFFFF, 0xFFFFAA), Xmas.color(0x0000AA, 0xAA5500));
                     } else {
                         Gfx.orb(dc, pcx, pcy, radius, 0xFF0000, 0xFFAAAA, 0xAA0000);
                     }
-                    if (isKing(v)) {
+                    if (isKing(v) && !Xmas.draw(dc, :star, pcx - radius / 2, pcy - radius / 2, radius, radius)) {
                         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
                         dc.setPenWidth(2);
                         dc.drawCircle(pcx, pcy, radius / 2);

@@ -238,7 +238,7 @@ class BreakoutView extends WatchUi.View {
             var c = 0;
             while (c < COLS) {
                 if (_bricks[r][c]) {
-                    var color = colors[r % colors.size()];
+                    var color = Xmas.on() ? [0xFF0000, 0x00AA00, 0xFFAA00][r % 3] : colors[r % colors.size()];
                     Gfx.tile(dc, _boardLeft + c * _brickW + 1, _boardTop + r * _brickH + 1, _brickW - 2, _brickH - 2, color, 0xFFFFFF, 0x555555);
                 }
                 c++;
@@ -247,7 +247,9 @@ class BreakoutView extends WatchUi.View {
         }
 
         var paddleY = _boardTop + _boardSize - PADDLE_HEIGHT - 2;
-        Gfx.tile(dc, _paddleX.toNumber(), paddleY, _paddleWidth, PADDLE_HEIGHT, 0x55AAFF, 0xFFFFFF, 0x0055AA);
+        if (!Xmas.draw(dc, :cane, _paddleX, paddleY, _paddleWidth, PADDLE_HEIGHT)) {
+            Gfx.tile(dc, _paddleX.toNumber(), paddleY, _paddleWidth, PADDLE_HEIGHT, 0x55AAFF, 0xFFFFFF, 0x0055AA);
+        }
 
         Gfx.orb(dc, _ballX.toNumber(), _ballY.toNumber(), BALL_RADIUS, 0xFFFF55, 0xFFFFFF, 0xAAAA00);
 

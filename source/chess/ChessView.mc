@@ -893,6 +893,9 @@ class ChessView extends WatchUi.View {
         var outline = (v > 0) ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE;
         drawShape(dc, _shapeBytes[0], left, top, fill, outline);
         drawShape(dc, _shapeBytes[pieceType(v)], left, top, fill, outline);
+        if (pieceType(v) == KING) {
+            Xmas.draw(dc, :hat, left + _cellSize / 4, top, _cellSize / 2, _cellSize * 2 / 5);
+        }
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -931,7 +934,7 @@ class ChessView extends WatchUi.View {
                 } else if (idx == _lastFrom || idx == _lastTo) {
                     color = ((row + col) % 2 == 1) ? 0xAAAA00 : 0xFFFF55;
                 } else {
-                    color = ((row + col) % 2 == 1) ? 0xAA5500 : 0xFFAA55;
+                    color = ((row + col) % 2 == 1) ? Xmas.color(0xAA5500, 0x00AA55) : Xmas.color(0xFFAA55, 0xFFFFAA);
                 }
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(x, y, _cellSize, _cellSize);

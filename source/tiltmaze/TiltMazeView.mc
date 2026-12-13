@@ -307,6 +307,7 @@ class TiltMazeView extends WatchUi.View {
         var exitCellX = (_boardLeft + (n - 1) * _cellSize).toNumber();
         var exitCellY = (_boardTop + (n - 1) * _cellSize).toNumber();
         Gfx.tile(dc, exitCellX + 1, exitCellY + 1, (_cellSize - 2).toNumber(), (_cellSize - 2).toNumber(), 0x00AA00, 0x55FF55, 0x005500);
+        Xmas.draw(dc, :star, exitCellX + 1, exitCellY + 1, _cellSize - 2, _cellSize - 2);
 
         // Draw walls
         dc.setColor(0xAAAAFF, Graphics.COLOR_TRANSPARENT);

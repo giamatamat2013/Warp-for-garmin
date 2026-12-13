@@ -220,11 +220,11 @@ class WhackView extends WatchUi.View {
                 var idx = r * 3 + c;
                 var cx = _boardLeft + c * _cellSize + _cellSize / 2;
                 var cy = _boardTop + r * _cellSize + _cellSize / 2;
-                dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(Xmas.color(0xAA5500, 0xFFFFFF), Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(cx, cy, holeRadius);
                 dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(cx, cy, holeRadius - 4);
-                if (_moleVisible && idx == _moleIndex) {
+                if (_moleVisible && idx == _moleIndex && !Xmas.draw(dc, :santa, cx - holeRadius * 3 / 4, cy - holeRadius * 3 / 4, holeRadius * 3 / 2, holeRadius * 3 / 2)) {
                     var mr = holeRadius * 3 / 5;
                     Gfx.orb(dc, cx, cy, mr, 0xFFAA55, 0xFFFFAA, 0xAA5500);
                     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);

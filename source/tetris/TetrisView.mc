@@ -363,6 +363,8 @@ class TetrisView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
+        Xmas.scene(dc);
+
         var boardW = _cellSize * _cols;
         var boardH = _cellSize * _rows;
         var right = _boardLeft + boardW;
@@ -413,6 +415,7 @@ class TetrisView extends WatchUi.View {
         dc.setColor(0xFFFF00, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_width / 2, _boardTop / 2, Graphics.FONT_XTINY, _score.toString(), center);
         if (_height - bottom >= 18) {
+            Xmas.backing(dc, _width / 2, (bottom + _height) / 2, Graphics.FONT_XTINY, "BEST " + _highScore.toString());
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(_width / 2, (bottom + _height) / 2, Graphics.FONT_XTINY, "BEST " + _highScore.toString(), center);
         }
@@ -443,6 +446,10 @@ class TetrisView extends WatchUi.View {
         dc.fillRectangle(x + b, y + b, size - b, size - b);
         dc.setColor(_colors[type * 3], Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(x + b, y + b, size - 2 * b, size - 2 * b);
+        if (Xmas.on()) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(x, y, size, b);
+        }
     }
 
     // Upcoming piece, beside the board when the side margin has room for it.

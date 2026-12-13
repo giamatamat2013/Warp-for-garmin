@@ -395,29 +395,31 @@ class InvadersView extends WatchUi.View {
                     var ax = (_alienGridX + c * (ALIEN_W + ALIEN_GAP_X)).toNumber();
                     var ay = (_alienGridY + r * (ALIEN_H + ALIEN_GAP_Y)).toNumber();
 
-                    if (r == 0) {
-                        // Top row: Yellow squid
-                        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_YELLOW);
-                        dc.fillRectangle(ax + 2, ay, ALIEN_W - 4, ALIEN_H);
-                        dc.fillCircle(ax + ALIEN_W / 2, ay + 2, ALIEN_W / 3);
-                    } else if (r == 1) {
-                        // Middle row: Cyan/Blue crab
-                        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLUE);
-                        dc.fillRoundedRectangle(ax, ay + 1, ALIEN_W, ALIEN_H - 2, 2);
-                        dc.fillRectangle(_alienAnimFrame ? ax : ax + 2, ay + ALIEN_H - 2, 2, 2);
-                        dc.fillRectangle(_alienAnimFrame ? ax + ALIEN_W - 2 : ax + ALIEN_W - 4, ay + ALIEN_H - 2, 2, 2);
-                    } else {
-                        // Bottom row: Green octopus
-                        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
-                        dc.fillRoundedRectangle(ax + 1, ay, ALIEN_W - 2, ALIEN_H, 3);
+                    if (!Xmas.draw(dc, r == 0 ? :snowman : (r == 1 ? :gift : :tree), ax, ay - 3, ALIEN_W, ALIEN_H + 4)) {
+                        if (r == 0) {
+                            // Top row: Yellow squid
+                            dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_YELLOW);
+                            dc.fillRectangle(ax + 2, ay, ALIEN_W - 4, ALIEN_H);
+                            dc.fillCircle(ax + ALIEN_W / 2, ay + 2, ALIEN_W / 3);
+                        } else if (r == 1) {
+                            // Middle row: Cyan/Blue crab
+                            dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLUE);
+                            dc.fillRoundedRectangle(ax, ay + 1, ALIEN_W, ALIEN_H - 2, 2);
+                            dc.fillRectangle(_alienAnimFrame ? ax : ax + 2, ay + ALIEN_H - 2, 2, 2);
+                            dc.fillRectangle(_alienAnimFrame ? ax + ALIEN_W - 2 : ax + ALIEN_W - 4, ay + ALIEN_H - 2, 2, 2);
+                        } else {
+                            // Bottom row: Green octopus
+                            dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
+                            dc.fillRoundedRectangle(ax + 1, ay, ALIEN_W - 2, ALIEN_H, 3);
+                        }
+                        // Eyes
+                        var feet = _alienAnimFrame ? 0 : 3;
+                        dc.drawLine(ax + 3, ay, ax + feet, ay - 3);
+                        dc.drawLine(ax + ALIEN_W - 3, ay, ax + ALIEN_W - feet, ay - 3);
+                        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+                        dc.fillCircle(ax + 3, ay + 3, 1);
+                        dc.fillCircle(ax + ALIEN_W - 3, ay + 3, 1);
                     }
-                    // Eyes
-                    var feet = _alienAnimFrame ? 0 : 3;
-                    dc.drawLine(ax + 3, ay, ax + feet, ay - 3);
-                    dc.drawLine(ax + ALIEN_W - 3, ay, ax + ALIEN_W - feet, ay - 3);
-                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-                    dc.fillCircle(ax + 3, ay + 3, 1);
-                    dc.fillCircle(ax + ALIEN_W - 3, ay + 3, 1);
                 }
                 c++;
             }
@@ -460,6 +462,7 @@ class InvadersView extends WatchUi.View {
         Gfx.tile(dc, cx, cy + 3, CANNON_W, CANNON_H - 3, 0x00FF00, 0xAAFFAA, 0x005500);
         dc.setColor(0x00FF00, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(cx + CANNON_W / 2 - 1, cy, 3, 4);
+        Xmas.draw(dc, :santa, cx + CANNON_W / 4, cy - 6, CANNON_W / 2, CANNON_H + 4);
 
         // Game Over overlay
         if (_gameOver) {

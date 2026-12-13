@@ -305,7 +305,9 @@ class TicTacToeView extends WatchUi.View {
             var cy = y + _cellSize / 2;
             var a = _cellSize / 4;
             dc.setPenWidth(_cellSize / 9 + 1);
-            if (_cells[idx] == PLAYER) {
+            if (_cells[idx] != EMPTY && Xmas.draw(dc, _cells[idx] == PLAYER ? :tree : :wreath, cx - a * 3 / 2, cy - a * 3 / 2, a * 3, a * 3)) {
+                // Drawn as a sprite.
+            } else if (_cells[idx] == PLAYER) {
                 dc.setColor(0x55FFFF, Graphics.COLOR_TRANSPARENT);
                 dc.drawLine(cx - a, cy - a, cx + a, cy + a);
                 dc.drawLine(cx - a, cy + a, cx + a, cy - a);

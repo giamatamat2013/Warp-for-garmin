@@ -232,6 +232,7 @@ class MemoryMatchView extends WatchUi.View {
                 Gfx.tile(dc, cx + pad, cy + pad, _cellSize - pad * 2, _cellSize - pad * 2, 0x0055AA, 0x55AAFF, 0x000055);
                 dc.setColor(0x55AAFF, Graphics.COLOR_TRANSPARENT);
                 dc.drawCircle(cx + _cellSize / 2, cy + _cellSize / 2, _cellSize / 6);
+                Xmas.draw(dc, :gift, cx + _cellSize / 5, cy + _cellSize / 5, _cellSize * 3 / 5, _cellSize * 3 / 5);
             }
             i++;
         }

@@ -197,17 +197,21 @@ class RacingView extends WatchUi.View {
 
     (:richGfx)
     private function drawCar(dc as Dc, x as Numeric, y as Numeric, color as Number, light as Number, dark as Number) as Void {
+        if (color == 0x00AAFF && Xmas.draw(dc, :sleigh, x, y, CAR_WIDTH, CAR_HEIGHT)) {
+            return;
+        }
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(x - 2, y + CAR_HEIGHT / 8, CAR_WIDTH + 4, CAR_HEIGHT / 4);
         dc.fillRectangle(x - 2, y + CAR_HEIGHT * 5 / 8, CAR_WIDTH + 4, CAR_HEIGHT / 4);
         Gfx.tile(dc, x, y, CAR_WIDTH, CAR_HEIGHT, color, light, dark);
         dc.setColor(0xAAFFFF, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(x + CAR_WIDTH / 5, y + CAR_HEIGHT / 4, CAR_WIDTH * 3 / 5, CAR_HEIGHT / 5);
+        Xmas.draw(dc, :gift, x + CAR_WIDTH / 4, y + CAR_HEIGHT / 2, CAR_WIDTH / 2, CAR_HEIGHT * 2 / 5);
     }
 
     (:richGfx)
     function onUpdate(dc as Dc) as Void {
-        Gfx.bg(dc, 0x005500, 0x00AA00);
+        Gfx.bg(dc, Xmas.color(0x005500, 0x5555AA), Xmas.color(0x00AA00, 0xAAAAFF));
 
         var roadWidth = _laneWidth * _lanes;
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_DK_GRAY);

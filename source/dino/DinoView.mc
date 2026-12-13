@@ -232,6 +232,9 @@ class DinoView extends WatchUi.View {
         var x = _dinoX.toNumber();
         var y = _dinoY.toNumber();
         var s = _dinoSize;
+        if (Xmas.draw(dc, :deer, x, y - s / 4, s * 5 / 4, s * 3 / 2)) {
+            return;
+        }
 
         dc.setColor(0xAAFF55, Graphics.COLOR_TRANSPARENT);
         // Body/torso.
@@ -254,6 +257,9 @@ class DinoView extends WatchUi.View {
     // A saguaro-style cactus: a central trunk with two arms, instead of a
     // plain green rectangle.
     private function drawCactus(dc as Dc, ox as Number, topY as Number, oh as Number) as Void {
+        if (Xmas.draw(dc, :tree, ox, topY, _obW, oh)) {
+            return;
+        }
         dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
         var trunkW = _obW / 2;
         var trunkX = ox + (_obW - trunkW) / 2;
@@ -278,10 +284,10 @@ class DinoView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         Gfx.bg(dc, 0x000055, 0x000055);
         Gfx.stars(dc);
-        dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Xmas.color(0x550000, 0xAAAAFF), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(0, _groundY.toNumber(), _width, _height - _groundY.toNumber());
 
-        dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Xmas.color(0xFFAA55, 0xFFFFFF), Graphics.COLOR_TRANSPARENT);
         dc.drawLine(0, _groundY.toNumber(), _width, _groundY.toNumber());
 
         var i = 0;

@@ -19,7 +19,7 @@ module Gfx {
         var h = dc.getHeight();
         dc.setColor(light, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(w / 2, h / 2, w * 2 / 5);
-        if (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND) {
+        if (!Xmas.scene(dc) && System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND) {
             dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(3);
             dc.drawCircle(w / 2, h / 2, w / 2 - 2);
@@ -52,6 +52,13 @@ module Gfx {
         dc.fillRoundedRectangle(x, y, w - d, h - d, r);
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(x + d, y + d, w - d * 2, h - d * 2, r);
+        if (w >= 8 && h >= 8 && Xmas.on()) {
+            // Snow lying on the block, with one drip.
+            var cap = h >= 40 ? 5 : h / 8 + 1;
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(x, y, w - d, cap, cap / 2);
+            dc.fillCircle(x + w / 4, y + cap, cap / 2 + 1);
+        }
     }
 
     // Shiny ball or disc: drop shadow, dark edge, face and a glint.
@@ -66,6 +73,9 @@ module Gfx {
         dc.fillCircle(x - d / 2, y - d / 2, r - d);
         dc.setColor(light, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x - r / 3, y - r / 3, r / 5 + 1);
+        if (r >= 6) {
+            Xmas.draw(dc, :cap, x - r, y - r, r * 2, r * 2);
+        }
     }
 
     // Text on a dark pill, centered on (x, y).
@@ -73,8 +83,12 @@ module Gfx {
     function plate(dc as Graphics.Dc, x as Numeric, y as Numeric, font as Graphics.FontDefinition, text as String, color as Number) as Void {
         var h = dc.getFontHeight(font);
         var w = dc.getTextWidthInPixels(text, font) + h / 2;
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Xmas.color(Graphics.COLOR_BLACK, 0x550000), Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(x - w / 2, y - h / 2, w, h, h / 3);
+        if (Xmas.on()) {
+            dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+            dc.drawRoundedRectangle(x - w / 2, y - h / 2, w, h, h / 3);
+        }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }

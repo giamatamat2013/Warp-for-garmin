@@ -221,14 +221,14 @@ class SlidePuzzleView extends WatchUi.View {
         var size = _cellSize - 2;
         var r = size / 6;
         var lift = size / 14 + 1;
-        dc.setColor(placed ? 0x005500 : 0xAA5500, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(placed ? 0x005500 : Xmas.color(0xAA5500, 0x550000), Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(x + 1, y + 1, size, size, r);
-        dc.setColor(placed ? 0xAAFFAA : 0xFFFFAA, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(placed ? 0xAAFFAA : Xmas.color(0xFFFFAA, 0xFFFFFF), Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(x + 1, y + 1, size - lift, size - lift, r);
-        dc.setColor(placed ? 0x00AA55 : 0xFFAA55, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(placed ? 0x00AA55 : Xmas.color(0xFFAA55, 0xAA0000), Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(x + 1 + lift / 2, y + 1 + lift / 2, size - lift * 3 / 2, size - lift * 3 / 2, r);
         var font = _cellSize >= 60 ? Graphics.FONT_MEDIUM : (_cellSize >= 36 ? Graphics.FONT_SMALL : Graphics.FONT_XTINY);
-        dc.setColor(placed ? 0xFFFFFF : 0x550000, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(placed ? 0xFFFFFF : Xmas.color(0x550000, 0xFFFFFF), Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + _cellSize / 2 - lift / 2, y + _cellSize / 2 - lift / 2, font, value.toString(),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
@@ -239,6 +239,8 @@ class SlidePuzzleView extends WatchUi.View {
         }
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
+
+        Xmas.scene(dc);
 
         var board = _cellSize * _n;
         var rim = board / 40 + 2;
@@ -275,9 +277,11 @@ class SlidePuzzleView extends WatchUi.View {
         var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         dc.setColor(_solved ? 0x55FF55 : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_width / 2, edge / 2, Graphics.FONT_XTINY, _solved ? "Solved!" : "Moves " + _moves, middle);
+        var footer = (_solved ? _moves + " moves" : (best > 0 ? "Best " + best : (_n * _n - 1) + " Puzzle")).toString();
+        Xmas.backing(dc, _width / 2, _height - edge / 2, Graphics.FONT_XTINY, footer);
         dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_width / 2, _height - edge / 2, Graphics.FONT_XTINY,
-            _solved ? _moves + " moves" : (best > 0 ? "Best " + best : (_n * _n - 1) + " Puzzle"), middle);
+            footer, middle);
     }
 
 }

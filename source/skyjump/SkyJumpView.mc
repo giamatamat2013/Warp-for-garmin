@@ -173,10 +173,12 @@ class SkyJumpView extends WatchUi.View {
             Gfx.tile(dc, _platX[i], _platY[i], PLATFORM_W, PLATFORM_H, 0x55FF00, 0xAAFF55, 0x00AA00);
         }
 
-        Gfx.orb(dc, _px, _py, PLAYER_R, _gameOver ? 0xFF0000 : 0xFFAA00, 0xFFFFAA, 0xAA5500);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(_px - PLAYER_R / 3, _py, PLAYER_R / 6 + 1);
-        dc.fillCircle(_px + PLAYER_R / 3, _py, PLAYER_R / 6 + 1);
+        if (!Xmas.draw(dc, :snowman, _px - PLAYER_R * 3 / 2, _py - PLAYER_R * 2, PLAYER_R * 3, PLAYER_R * 3)) {
+            Gfx.orb(dc, _px, _py, PLAYER_R, _gameOver ? 0xFF0000 : 0xFFAA00, 0xFFFFAA, 0xAA5500);
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(_px - PLAYER_R / 3, _py, PLAYER_R / 6 + 1);
+            dc.fillCircle(_px + PLAYER_R / 3, _py, PLAYER_R / 6 + 1);
+        }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var label = score().toString() + "  Best:" + _highScore.toString();

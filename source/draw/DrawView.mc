@@ -431,9 +431,11 @@ class DrawView extends WatchUi.View {
 
         // Current color as a ringed bead; the cursor gets a dark outline so it
         // shows on any paint.
+        Xmas.draw(dc, :lights, 0, 0, _width, dc.getHeight());
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(_width / 2, 20, 14);
         Gfx.orb(dc, _width / 2, 20, 11, currentColor(), Graphics.COLOR_WHITE, Graphics.COLOR_DK_GRAY);
+        Xmas.draw(dc, :hat, _width / 2 - 10, 2, 20, 12);
 
         centerCursorIfNeeded();
         dc.setColor(_penDown ? Graphics.COLOR_RED : Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);

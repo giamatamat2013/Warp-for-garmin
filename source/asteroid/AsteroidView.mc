@@ -191,10 +191,12 @@ class AsteroidView extends WatchUi.View {
             var ay = _astY[i].toNumber();
             var ar = _astR[i];
 
-            Gfx.orb(dc, ax, ay, ar, 0xAAAAAA, 0xFFFFFF, 0x555555);
-            dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(ax + ar / 4, ay - ar / 5, ar / 5 + 1);
-            dc.fillCircle(ax - ar / 6, ay + ar / 3, ar / 6 + 1);
+            if (!Xmas.draw(dc, :snowball, ax - ar, ay - ar, ar * 2, ar * 2)) {
+                Gfx.orb(dc, ax, ay, ar, 0xAAAAAA, 0xFFFFFF, 0x555555);
+                dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(ax + ar / 4, ay - ar / 5, ar / 5 + 1);
+                dc.fillCircle(ax - ar / 6, ay + ar / 3, ar / 6 + 1);
+            }
             i++;
         }
 
@@ -203,25 +205,27 @@ class AsteroidView extends WatchUi.View {
         var sy = _shipY.toNumber();
 
         // Thruster flame
-        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_ORANGE);
-        dc.fillPolygon([
-            [sx + SHIP_W / 2 - 3, sy + SHIP_H],
-            [sx + SHIP_W / 2 + 3, sy + SHIP_H],
-            [sx + SHIP_W / 2, sy + SHIP_H + 4 + System.getTimer() / 80 % 2 * 4]
-        ] as Array<[Numeric, Numeric]>);
+        if (!Xmas.draw(dc, :tree, sx - 2, sy - 2, SHIP_W + 4, SHIP_H + 6)) {
+            dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_ORANGE);
+            dc.fillPolygon([
+                [sx + SHIP_W / 2 - 3, sy + SHIP_H],
+                [sx + SHIP_W / 2 + 3, sy + SHIP_H],
+                [sx + SHIP_W / 2, sy + SHIP_H + 4 + System.getTimer() / 80 % 2 * 4]
+            ] as Array<[Numeric, Numeric]>);
 
-        // Ship body
-        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLUE);
-        dc.fillPolygon([
-            [sx + SHIP_W / 2, sy],
-            [sx, sy + SHIP_H],
-            [sx + SHIP_W / 2, sy + SHIP_H - 3],
-            [sx + SHIP_W, sy + SHIP_H]
-        ] as Array<[Numeric, Numeric]>);
+            // Ship body
+            dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLUE);
+            dc.fillPolygon([
+                [sx + SHIP_W / 2, sy],
+                [sx, sy + SHIP_H],
+                [sx + SHIP_W / 2, sy + SHIP_H - 3],
+                [sx + SHIP_W, sy + SHIP_H]
+            ] as Array<[Numeric, Numeric]>);
 
-        // Cockpit
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
-        dc.fillCircle(sx + SHIP_W / 2, sy + SHIP_H / 2, 2);
+            // Cockpit
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+            dc.fillCircle(sx + SHIP_W / 2, sy + SHIP_H / 2, 2);
+        }
 
         // HUD / Game Over
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

@@ -392,6 +392,7 @@ class PoolView extends WatchUi.View {
         for (var p = 0; p < 6; p++) {
             dc.fillCircle(_left + (p % 3) * _tw / 2, _top + (p / 3) * _th, _r * 1.7);
         }
+        Xmas.draw(dc, :lights, _left - 8, _top - 8, _tw + 16, _th + 16);
 
         if ((_phase == AIM || _phase == POWER) && _on[0]) {
             var x = _left + _x[0];
@@ -403,7 +404,7 @@ class PoolView extends WatchUi.View {
                 dc.fillCircle(x + dx * _r * i * 1.5, y + dy * _r * i * 1.5, 1);
             }
             var back = _r * (2 + (_phase == POWER ? _power * 4 : 0.0));
-            dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Xmas.color(0xFFAA55, 0xFF0000), Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(3);
             dc.drawLine(x - dx * back, y - dy * back, x - dx * (back + _r * 12), y - dy * (back + _r * 12));
             dc.setPenWidth(1);
@@ -435,6 +436,7 @@ class PoolView extends WatchUi.View {
             }
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(x - _r / 3, y - _r / 3, 1);
+            Xmas.draw(dc, :cap, x - _r, y - _r, _r * 2, _r * 2);
         }
 
         var cx = _width / 2;

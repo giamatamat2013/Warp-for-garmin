@@ -218,12 +218,15 @@ class SnakeView extends WatchUi.View {
         var i = 0;
         while (i < _body.size()) {
             var seg = _body[i];
-            var shade = (_body.size() - i) % 2 == 0 ? 0x00FF00 : 0x55FF00;
-            Gfx.tile(dc, _boardLeft + seg[1] * _cellSize, _boardTop + seg[0] * _cellSize, _cellSize - 1, _cellSize - 1, shade, 0xAAFF55, 0x005500);
+            var even = (_body.size() - i) % 2 == 0;
+            var shade = even ? Xmas.color(0x00FF00, 0xFF0000) : Xmas.color(0x55FF00, 0xFFFFFF);
+            Gfx.tile(dc, _boardLeft + seg[1] * _cellSize, _boardTop + seg[0] * _cellSize, _cellSize - 1, _cellSize - 1, shade, Xmas.color(0xAAFF55, 0xFFAAAA), Xmas.color(0x005500, 0xAA0000));
             i++;
         }
 
         drawFace(dc);
+        var head = _body[_body.size() - 1];
+        Xmas.draw(dc, :hat, _boardLeft + head[1] * _cellSize, _boardTop + head[0] * _cellSize - _cellSize / 2, _cellSize, _cellSize * 3 / 4);
     }
 
     // A round red apple with a small stem and leaf, instead of a plain square.
@@ -231,6 +234,9 @@ class SnakeView extends WatchUi.View {
         var cx = _boardLeft + _food[1] * _cellSize + _cellSize / 2;
         var cy = _boardTop + _food[0] * _cellSize + _cellSize / 2;
         var r = _cellSize / 2;
+        if (Xmas.draw(dc, :gift, cx - r, cy - r, _cellSize, _cellSize)) {
+            return;
+        }
 
         dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_RED);
         dc.fillCircle(cx, cy, r);

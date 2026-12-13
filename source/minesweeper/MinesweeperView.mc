@@ -381,6 +381,9 @@ class MinesweeperView extends WatchUi.View {
     // A red pennant on a pole, with a base, drawn inside the cell at (x, y).
     private function drawFlag(dc as Dc, x as Number, y as Number) as Void {
         var s = _cellSize;
+        if (Xmas.draw(dc, :tree, x + s / 8, y + s / 8, s * 3 / 4, s * 3 / 4)) {
+            return;
+        }
         var poleX = x + s * 38 / 100;
         var poleTop = y + s * 18 / 100;
         var poleBottom = y + s * 80 / 100;
@@ -397,7 +400,7 @@ class MinesweeperView extends WatchUi.View {
         var y = _boardTop + row * _cellSize;
 
         if (!_revealed[idx]) {
-            Gfx.tile(dc, x + 1, y + 1, _cellSize - 1, _cellSize - 1, 0x5555AA, 0xAAAAFF, 0x000055);
+            Gfx.tile(dc, x + 1, y + 1, _cellSize - 1, _cellSize - 1, Xmas.color(0x5555AA, 0x00AA00), Xmas.color(0xAAAAFF, 0x55FF55), Xmas.color(0x000055, 0x005500));
             if (_flags[idx]) {
                 drawFlag(dc, x, y);
             }

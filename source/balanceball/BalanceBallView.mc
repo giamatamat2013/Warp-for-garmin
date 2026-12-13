@@ -212,6 +212,7 @@ class BalanceBallView extends WatchUi.View {
         dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(_centerX, _centerY, _boundaryRadius / 3);
         dc.drawCircle(_centerX, _centerY, _boundaryRadius * 2 / 3);
+        Xmas.draw(dc, :wreath, _centerX - _boundaryRadius, _centerY - _boundaryRadius, _boundaryRadius * 2, _boundaryRadius * 2);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var label = _fallen

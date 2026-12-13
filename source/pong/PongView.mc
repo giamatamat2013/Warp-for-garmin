@@ -308,6 +308,7 @@ class PongView extends WatchUi.View {
         var cy = _height / 2;
 
         // Court lines and rim.
+        Xmas.scene(dc);
         dc.setColor(0x0055AA, Graphics.COLOR_TRANSPARENT);
         for (var y = _height / 4; y < _height; y += _height / 14) {
             dc.fillRectangle(cx - 1, y, 3, _height / 28);
@@ -339,22 +340,27 @@ class PongView extends WatchUi.View {
         }
 
         // Comet tail behind the ball, longer while boosting.
-        var boost = _boostActive ? 3.0 : 1.0;
-        dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
-        for (var i = 3; i > 0; i--) {
-            dc.fillCircle((_ballX - _ballVelX * boost * i * 1.5).toNumber(),
-                (_ballY - _ballVelY * boost * i * 1.5).toNumber(), 5 - i);
+        if (!Xmas.draw(dc, :snowball, _ballX - 6, _ballY - 6, 12, 12)) {
+            var boost = _boostActive ? 3.0 : 1.0;
+            dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+            for (var i = 3; i > 0; i--) {
+                dc.fillCircle((_ballX - _ballVelX * boost * i * 1.5).toNumber(),
+                    (_ballY - _ballVelY * boost * i * 1.5).toNumber(), 5 - i);
+            }
+            dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), 6);
+            dc.setColor(0xFFFFAA, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), 3);
         }
-        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), 6);
-        dc.setColor(0xFFFFAA, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), 3);
     }
 
     (:modernApi)
     private function drawPaddle(dc as Dc, x as Float, y as Float, color as Number, glow as Number) as Void {
         var left = x.toNumber() - PADDLE_WIDTH / 2;
         var top = y.toNumber() - PADDLE_HEIGHT / 2;
+        if (Xmas.draw(dc, :cane, left, top, PADDLE_WIDTH, PADDLE_HEIGHT)) {
+            return;
+        }
         dc.setColor(glow, Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(left - 3, top - 3, PADDLE_WIDTH + 6, PADDLE_HEIGHT + 6, 6);
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);

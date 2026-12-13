@@ -236,6 +236,8 @@ class SimonView extends WatchUi.View {
         }
 
         // Button cursor: a yellow frame around the selected pad.
+        Xmas.draw(dc, :tree, _boardLeft + half * 2 / 3, _boardTop + half * 2 / 3, half * 2 / 3, half * 2 / 3);
+
         var cursorCol = _cursor % 2;
         var cursorRow = _cursor / 2;
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);

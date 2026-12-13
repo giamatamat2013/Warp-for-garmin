@@ -188,6 +188,7 @@ class CustomMainMenuView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
+        Xmas.scene(dc);
 
         var i = 0;
         while (i < _items.size()) {
@@ -198,6 +199,8 @@ class CustomMainMenuView extends WatchUi.View {
             i++;
         }
 
+        // The garland goes over the tiles.
+        Xmas.draw(dc, :lights, 0, 0, _width, _height);
         drawScrollbar(dc);
     }
 
@@ -208,7 +211,17 @@ class CustomMainMenuView extends WatchUi.View {
         var column = index % COLUMNS;
         var tileX = GRID_MARGIN + column * (tileWidth + GRID_GAP);
 
-        if (isSelected) {
+        if (Xmas.on()) {
+            dc.setColor(isSelected ? 0xAA0000 : 0x005500, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(tileX, rowTop + 2, tileWidth, TILE_HEIGHT - 4, 8);
+            dc.setColor(isSelected ? 0xFFAA00 : 0x00AA00, Graphics.COLOR_TRANSPARENT);
+            dc.drawRoundedRectangle(tileX, rowTop + 2, tileWidth, TILE_HEIGHT - 4, 8);
+            // Snow piled on top of the tile.
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(tileX + 2, rowTop + 2, tileWidth - 4, 5, 2);
+            dc.fillCircle(tileX + tileWidth / 5, rowTop + 7, 3);
+            dc.fillCircle(tileX + tileWidth * 2 / 3, rowTop + 6, 4);
+        } else if (isSelected) {
             dc.setColor(Graphics.COLOR_DK_BLUE, Graphics.COLOR_TRANSPARENT);
             dc.fillRoundedRectangle(tileX, rowTop + 2, tileWidth, TILE_HEIGHT - 4, 8);
             // Dark blue is black on two-colour screens (Instinct): the white frame marks the tile.
@@ -223,6 +236,10 @@ class CustomMainMenuView extends WatchUi.View {
         var iconX = tileX + (tileWidth - ICON_BOX) / 2;
         var iconY = rowTop + 8;
         GameIcons.draw(dc, item, iconX, iconY, iconColor);
+        if (isSelected) {
+            Xmas.draw(dc, :hat, iconX - 12, iconY - 4, 24, 20);
+            Xmas.draw(dc, :tree, tileX + tileWidth - 22, rowTop + 14, 18, 26);
+        }
 
         var textColor = isSelected ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY;
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);

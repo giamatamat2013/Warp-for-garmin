@@ -165,7 +165,9 @@ class DvdView extends WatchUi.View {
 
         Gfx.tile(dc, _x.toNumber(), _y.toNumber(), _logoW.toNumber(), _logoH.toNumber(), COLORS[_colorIndex] as Number, 0xFFFFFF, 0x555555);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText((_x + _logoW / 2).toNumber(), (_y + _logoH / 2).toNumber(), Graphics.FONT_XTINY, "DVD",
+        Xmas.draw(dc, :hat, _x, _y - _logoH / 2, _logoW / 2, _logoH * 3 / 4);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawText((_x + _logoW / 2).toNumber(), (_y + _logoH / 2).toNumber(), Graphics.FONT_XTINY, Xmas.on() ? "XMAS" : "DVD",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

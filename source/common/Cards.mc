@@ -31,7 +31,10 @@ module Cards {
     // Navy back with a gold frame and a nested diamond.
     function drawBack(dc as Graphics.Dc, x as Number, y as Number, w as Number, h as Number) as Void {
         var r = w / 8 + 1;
-        drawBase(dc, x, y, w, h, r, 0x0000AA);
+        drawBase(dc, x, y, w, h, r, Xmas.color(0x0000AA, 0xAA0000));
+        if (Xmas.draw(dc, :tree, x + w / 6, y + h / 4, w * 2 / 3, h / 2)) {
+            return;
+        }
         dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(x + 2, y + 2, w - 4, h - 4, r);
         var cx = x + w / 2;
@@ -55,6 +58,7 @@ module Cards {
         drawSuit(dc, x + w - s - 2, y + s + 3, s, suit);
         if (rank >= 10) {
             drawCourt(dc, x + 2, y + h / 2, w - 4, h / 2 - 2, rank, color);
+            Xmas.draw(dc, :hat, x + w / 4, y + h / 2 - h / 8, w / 2, h / 4);
         } else {
             drawSuit(dc, x + w / 2, y + h * 2 / 3, rank == 0 ? w * 3 / 10 : w / 4, suit);
         }

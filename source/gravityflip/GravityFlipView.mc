@@ -234,7 +234,9 @@ class GravityFlipView extends WatchUi.View {
         }
 
         // Player
-        Gfx.tile(dc, _playerX.toNumber(), _playerY.toNumber(), PLAYER_SIZE, PLAYER_SIZE, 0xFFAA00, 0xFFFF55, 0xAA5500);
+        if (!Xmas.draw(dc, :gift, _playerX, _playerY, PLAYER_SIZE, PLAYER_SIZE)) {
+            Gfx.tile(dc, _playerX.toNumber(), _playerY.toNumber(), PLAYER_SIZE, PLAYER_SIZE, 0xFFAA00, 0xFFFF55, 0xAA5500);
+        }
 
         // Arrow indicator inside player
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

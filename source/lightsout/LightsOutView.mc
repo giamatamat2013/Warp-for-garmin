@@ -151,9 +151,10 @@ class LightsOutView extends WatchUi.View {
                 var x = _boardLeft + col * _cell + pad;
                 var y = _boardTop + row * _cell + pad;
                 if (_lit[idx]) {
-                    Gfx.tile(dc, x, y, side, side, 0xFFAA00, 0xFFFF55, 0xAA5500);
+                    Gfx.tile(dc, x, y, side, side, Xmas.color(0xFFAA00, 0xAA0000), Xmas.color(0xFFFF55, 0xFF5555), Xmas.color(0xAA5500, 0x550000));
                     dc.setColor(0xFFFFAA, Graphics.COLOR_TRANSPARENT);
                     dc.fillCircle(x + side / 2, y + side / 2, side / 4);
+                    Xmas.draw(dc, :star, x + side / 8, y + side / 8, side * 3 / 4, side * 3 / 4);
                 } else {
                     Gfx.tile(dc, x, y, side, side, 0x555555, 0xAAAAAA, 0x000000);
                 }

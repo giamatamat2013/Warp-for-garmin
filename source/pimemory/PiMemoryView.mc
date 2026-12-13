@@ -141,7 +141,7 @@ class PiMemoryView extends WatchUi.View {
         while (k < 10) {
             var x = keyX(k);
             var y = keyY(k);
-            Gfx.tile(dc, x + 2, y + 2, _cellW - 4, _cellH - 4, 0x555555, 0xAAAAAA, 0x000000);
+            Gfx.tile(dc, x + 2, y + 2, _cellW - 4, _cellH - 4, Xmas.color(0x555555, k % 2 == 0 ? 0xAA0000 : 0x005500), Xmas.color(0xAAAAAA, 0xFFAA00), 0x000000);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(x + _cellW / 2, y + _cellH / 2, Graphics.FONT_SMALL, digitOf(k).toString(), mid);
             k++;

@@ -180,16 +180,18 @@ class CatchView extends WatchUi.View {
     (:richGfx)
     function onUpdate(dc as Dc) as Void {
         Gfx.bg(dc, 0x000055, 0x0055AA);
-        dc.setColor(0x005500, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Xmas.color(0x005500, 0xAAAAFF), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(0, (_basketY + _basketH).toNumber(), _width, _height);
 
         // Fruit: a red apple with a green leaf.
         for (var i = 0; i < _fruitY.size(); i++) {
             var cx = (_fruitX[i] + FRUIT / 2.0).toNumber();
             var cy = (_fruitY[i] + FRUIT / 2.0).toNumber();
-            Gfx.orb(dc, cx, cy, FRUIT / 2, 0xFF0000, 0xFFAAAA, 0xAA0000);
-            dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(cx, cy - FRUIT / 2 - 3, 2, 4);
+            if (!Xmas.draw(dc, :gift, cx - FRUIT / 2, cy - FRUIT / 2, FRUIT, FRUIT)) {
+                Gfx.orb(dc, cx, cy, FRUIT / 2, 0xFF0000, 0xFFAAAA, 0xAA0000);
+                dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(cx, cy - FRUIT / 2 - 3, 2, 4);
+            }
         }
 
         // Basket: an orange trapezoid with a yellow rim.
@@ -198,11 +200,11 @@ class CatchView extends WatchUi.View {
         var top = _basketY.toNumber();
         var bottom = (_basketY + _basketH).toNumber();
         var inset = (_basketW * 0.14).toNumber();
-        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Xmas.color(Graphics.COLOR_ORANGE, 0xFF0000), Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon([[left, top], [right, top], [right - inset, bottom], [left + inset, bottom]]);
-        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Xmas.color(Graphics.COLOR_YELLOW, 0xFFFFFF), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(left, top, right - left, 3);
-        dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Xmas.color(0xAA5500, 0xAA0000), Graphics.COLOR_TRANSPARENT);
         for (var i = 1; i < 5; i++) {
             var x = left + (right - left) * i / 5;
             dc.drawLine(x, top + 3, x, bottom);

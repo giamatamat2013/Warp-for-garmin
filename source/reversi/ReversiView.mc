@@ -344,7 +344,7 @@ class ReversiView extends WatchUi.View {
                 var cx = _boardLeft + c * _cellSize + _cellSize / 2;
                 var cy = _boardTop + r * _cellSize + _cellSize / 2;
                 if (_cells[idx] == PLAYER) {
-                    Gfx.orb(dc, cx, cy, radius, 0x0055FF, 0xAAFFFF, 0x0000AA);
+                    Gfx.orb(dc, cx, cy, radius, Xmas.color(0x0055FF, 0xFFAA00), Xmas.color(0xAAFFFF, 0xFFFFAA), Xmas.color(0x0000AA, 0xAA5500));
                 } else if (_cells[idx] == AI) {
                     Gfx.orb(dc, cx, cy, radius, 0xFF0000, 0xFFAAAA, 0xAA0000);
                 }
