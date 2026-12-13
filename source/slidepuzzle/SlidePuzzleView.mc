@@ -2,6 +2,7 @@ import Toybox.Graphics;
 import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.Timer;
 
 (:mediumGames :extendedCode)
 class SlidePuzzleView extends WatchUi.View {
@@ -20,6 +21,10 @@ class SlidePuzzleView extends WatchUi.View {
     private var _moves as Number = 0;
     private var _solved as Boolean = false;
     private var _cursor as Number = 0;
+    private var _slideTo as Number = -1; // cell the sliding tile is heading to
+    private var _slideFrom as Number = 0;
+    private var _slideStep as Number = 0; // frames left in the slide
+    private var _timer as Timer.Timer = new Timer.Timer();
 
     function initialize() {
         View.initialize();
@@ -30,7 +35,16 @@ class SlidePuzzleView extends WatchUi.View {
     function onLayout(dc as Dc) as Void {
         _width = dc.getWidth();
         _height = dc.getHeight();
-        var boardSize = BoardMetrics.squareBoardSize(_width, _height, 16);
+        layoutBoard();
+    }
+
+    function onHide() as Void {
+        endSlide();
+    }
+
+    private function layoutBoard() as Void {
+        // Leaves room for the frame and the two text lines.
+        var boardSize = BoardMetrics.squareBoardSize(_width, _height, 16) * 15 / 16;
         _cellSize = boardSize / _n;
         boardSize = _cellSize * _n;
         _boardLeft = (_width - boardSize) / 2;
@@ -39,17 +53,15 @@ class SlidePuzzleView extends WatchUi.View {
 
     function setBoardSize(n as Number) as Void {
         _n = n;
-        if (_cellSize > 0) {
-            var boardSize = BoardMetrics.squareBoardSize(_width, _height, 16);
-            _cellSize = boardSize / _n;
-            boardSize = _cellSize * _n;
-            _boardLeft = (_width - boardSize) / 2;
-            _boardTop = (_height - boardSize) / 2;
+        _cursor = 0;
+        if (_width > 0) {
+            layoutBoard();
         }
         shuffle();
     }
 
     private function shuffle() as Void {
+        endSlide();
         var total = _n * _n;
         _cells = new Array<Number>[total];
         var i = 0;
@@ -177,50 +189,95 @@ class SlidePuzzleView extends WatchUi.View {
         _cells[blankIdx] = _cells[idx];
         _cells[idx] = BLANK;
         _moves++;
+        endSlide();
+        _slideFrom = idx;
+        _slideTo = blankIdx;
+        _slideStep = 3;
+        _timer.start(method(:onSlideTick), 50, true);
 
         if (checkSolved()) {
             _solved = true;
-            HighScores.submitFastest("slidepuzzle_best", _moves);
+            HighScores.submitFastest("slidepuzzle_best" + _n, _moves);
         }
         WatchUi.requestUpdate();
     }
 
+    function onSlideTick() as Void {
+        _slideStep--;
+        if (_slideStep <= 0) {
+            endSlide();
+        }
+        WatchUi.requestUpdate();
+    }
+
+    private function endSlide() as Void {
+        _timer.stop();
+        _slideStep = 0;
+        _slideTo = -1;
+    }
+
+    // A raised wooden tile, green once it sits in its final place.
+    private function drawTile(dc as Dc, x as Number, y as Number, value as Number, placed as Boolean) as Void {
+        var size = _cellSize - 2;
+        var r = size / 6;
+        var lift = size / 14 + 1;
+        dc.setColor(placed ? 0x005500 : 0xAA5500, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x + 1, y + 1, size, size, r);
+        dc.setColor(placed ? 0xAAFFAA : 0xFFFFAA, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x + 1, y + 1, size - lift, size - lift, r);
+        dc.setColor(placed ? 0x00AA55 : 0xFFAA55, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x + 1 + lift / 2, y + 1 + lift / 2, size - lift * 3 / 2, size - lift * 3 / 2, r);
+        var font = _cellSize >= 60 ? Graphics.FONT_MEDIUM : (_cellSize >= 36 ? Graphics.FONT_SMALL : Graphics.FONT_XTINY);
+        dc.setColor(placed ? 0xFFFFFF : 0x550000, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x + _cellSize / 2 - lift / 2, y + _cellSize / 2 - lift / 2, font, value.toString(),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
     function onUpdate(dc as Dc) as Void {
+        if (dc has :setAntiAlias) {
+            dc.setAntiAlias(true);
+        }
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = "Tap to slide";
-        if (_solved) {
-            label = "Solved in " + _moves + " moves!";
-        }
-        dc.drawText(_width / 2, 2, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        var board = _cellSize * _n;
+        var rim = board / 40 + 2;
+        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(_boardLeft - rim - 2, _boardTop - rim - 2, board + rim * 2 + 4, board + rim * 2 + 4, rim * 2 + 2);
+        dc.setColor(0x552200, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(_boardLeft - rim, _boardTop - rim, board + rim * 2, board + rim * 2, rim * 2);
+        dc.setColor(0x000000, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(_boardLeft, _boardTop, board, board, rim);
 
-        var numberFont = (_cellSize >= 40) ? Graphics.FONT_MEDIUM : Graphics.FONT_SMALL;
-        var gap = 2;
-
-        var r = 0;
-        while (r < _n) {
-            var c = 0;
-            while (c < _n) {
-                var idx = r * _n + c;
-                var value = _cells[idx];
-                if (value != BLANK) {
-                    var left = _boardLeft + c * _cellSize;
-                    var top = _boardTop + r * _cellSize;
-                    dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-                    dc.fillRoundedRectangle(left + gap, top + gap, _cellSize - gap * 2, _cellSize - gap * 2, 4);
-                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                    dc.drawText(left + _cellSize / 2, top + _cellSize / 2 - _cellSize / 4, numberFont, value.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-                }
-                c++;
+        for (var idx = 0; idx < _n * _n; idx++) {
+            var value = _cells[idx];
+            if (value == BLANK) {
+                continue;
             }
-            r++;
+            var x = _boardLeft + (idx % _n) * _cellSize;
+            var y = _boardTop + (idx / _n) * _cellSize;
+            if (idx == _slideTo) {
+                x += (_slideFrom % _n - idx % _n) * _cellSize * _slideStep / 4;
+                y += (_slideFrom / _n - idx / _n) * _cellSize * _slideStep / 4;
+            }
+            drawTile(dc, x, y, value, value == idx + 1);
         }
 
-        // Button cursor: a yellow frame around the selected tile.
-        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(_boardLeft + (_cursor % _n) * _cellSize + 1, _boardTop + (_cursor / _n) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
+        // Button cursor: a frame around the selected cell.
+        dc.setColor(0x00FFFF, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
+        dc.drawRoundedRectangle(_boardLeft + (_cursor % _n) * _cellSize, _boardTop + (_cursor / _n) * _cellSize,
+            _cellSize, _cellSize, _cellSize / 6);
+        dc.setPenWidth(1);
+
+        var best = HighScores.get("slidepuzzle_best" + _n);
+        var edge = _boardTop - rim - 2;
+        var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(_solved ? 0x55FF55 : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_width / 2, edge / 2, Graphics.FONT_XTINY, _solved ? "Solved!" : "Moves " + _moves, middle);
+        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_width / 2, _height - edge / 2, Graphics.FONT_XTINY,
+            _solved ? _moves + " moves" : (best > 0 ? "Best " + best : (_n * _n - 1) + " Puzzle"), middle);
     }
 
 }
