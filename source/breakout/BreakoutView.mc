@@ -227,6 +227,39 @@ class BreakoutView extends WatchUi.View {
         return true;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, "Score:" + _score.toString() + " Lives:" + _lives.toString() + " Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
+
+        var colors = [Graphics.COLOR_RED, Graphics.COLOR_ORANGE, Graphics.COLOR_YELLOW, Graphics.COLOR_GREEN, Graphics.COLOR_BLUE] as Array<Number>;
+        var r = 0;
+        while (r < ROWS) {
+            var c = 0;
+            while (c < COLS) {
+                if (_bricks[r][c]) {
+                    var color = colors[r % colors.size()];
+                    Gfx.tile(dc, _boardLeft + c * _brickW + 1, _boardTop + r * _brickH + 1, _brickW - 2, _brickH - 2, color, 0xFFFFFF, 0x555555);
+                }
+                c++;
+            }
+            r++;
+        }
+
+        var paddleY = _boardTop + _boardSize - PADDLE_HEIGHT - 2;
+        Gfx.tile(dc, _paddleX.toNumber(), paddleY, _paddleWidth, PADDLE_HEIGHT, 0x55AAFF, 0xFFFFFF, 0x0055AA);
+
+        Gfx.orb(dc, _ballX.toNumber(), _ballY.toNumber(), BALL_RADIUS, 0xFFFF55, 0xFFFFFF, 0xAAAA00);
+
+        if (_gameOver || _won) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            var msg = _won ? "You Win!" : "Game Over";
+            TextStack.draw(dc, _width / 2, _height / 2, [msg, "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

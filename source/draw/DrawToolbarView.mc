@@ -282,13 +282,12 @@ class DrawToolbarView extends WatchUi.View {
 
     private function drawCategoryLabel(dc as Dc, category as Number, cx as Number, cy as Number) as Void {
         var label = category == CATEGORY_SHAPES ? "Shapes" : category == CATEGORY_TOOLS ? "Tools" : "Colors";
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, cy + 20, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, cy, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
 
         var i = 0;
         while (i < _buttons.size()) {
@@ -301,28 +300,30 @@ class DrawToolbarView extends WatchUi.View {
                 r = 4;
             }
 
+            // Raised button: light top edge over the face, no glint behind the icon.
+            dc.setColor(isActive(btn) ? 0x55AAFF : 0xAAAAAA, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(cx, cy - 1, r + 3);
+            dc.setColor(isActive(btn) ? 0x0055AA : 0x555555, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(cx, cy + 1, r + 2);
             if (i == _focus) {
+                dc.setPenWidth(3);
                 dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
                 dc.drawCircle(cx, cy, r + 3);
-            }
-
-            if (isActive(btn)) {
-                dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
-                dc.fillCircle(cx, cy, r + 3);
+                dc.setPenWidth(1);
             }
 
             var kind = btn[:kind];
             if (kind == KIND_CATEGORY) {
-                drawCategoryIcon(dc, btn[:value] as Number, cx, cy - 8, r - 3);
-                drawCategoryLabel(dc, btn[:value] as Number, cx, cy);
+                drawCategoryIcon(dc, btn[:value] as Number, cx, cy - r / 4, r * 2 / 5);
+                drawCategoryLabel(dc, btn[:value] as Number, cx, cy + r / 2);
             } else if (kind == KIND_TOOL) {
-                drawToolIcon(dc, btn[:value] as Number, cx, cy, r - 2);
+                drawToolIcon(dc, btn[:value] as Number, cx, cy, r / 2);
             } else if (kind == KIND_SIZE) {
                 drawSizeIcon(dc, btn[:value] as Number, cx, cy, r);
             } else if (kind == KIND_UNDO) {
-                drawUndoIcon(dc, cx, cy, r - 2);
+                drawUndoIcon(dc, cx, cy, r / 2);
             } else if (kind == KIND_CLEAR) {
-                drawClearIcon(dc, cx, cy, r - 3);
+                drawClearIcon(dc, cx, cy, r / 2);
             } else if (kind == KIND_COLOR) {
                 var col = _view.colorAt(btn[:value] as Number);
                 dc.setColor(col, Graphics.COLOR_TRANSPARENT);

@@ -115,6 +115,45 @@ class PiMemoryView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
+        var mid = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+
+        Gfx.plate(dc, _width / 2, _top / 2, Graphics.FONT_XTINY, "Score: " + _count + "  Best:" + _highScore, Graphics.COLOR_WHITE);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+
+        // Typed digits (last 9), or the missed digit after a mistake.
+        var shown = "3." + _digits.substring(0, _count);
+        if (shown.length() > 9) {
+            shown = ".." + shown.substring(shown.length() - 7, shown.length());
+        }
+        if (_over && _count < _digits.length()) {
+            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
+            shown = "Next: " + _digits.substring(_count, _count + 1);
+        } else if (_over) {
+            dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
+            shown = "Perfect!";
+        }
+        dc.drawText(_width / 2, _top + _cellH / 2, Graphics.FONT_SMALL, shown, mid);
+
+        var k = 0;
+        while (k < 10) {
+            var x = keyX(k);
+            var y = keyY(k);
+            Gfx.tile(dc, x + 2, y + 2, _cellW - 4, _cellH - 4, 0x555555, 0xAAAAAA, 0x000000);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x + _cellW / 2, y + _cellH / 2, Graphics.FONT_SMALL, digitOf(k).toString(), mid);
+            k++;
+        }
+
+        // Button cursor.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(keyX(_cursor) + 1, keyY(_cursor) + 1, _cellW - 2, _cellH - 2, 6);
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

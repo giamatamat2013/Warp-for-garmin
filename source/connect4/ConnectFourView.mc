@@ -275,6 +275,46 @@ class ConnectFourView extends WatchUi.View {
         return true;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
+
+        var label = "Pick a column";
+        if (_winner == PLAYER) {
+            label = "You Win!";
+        } else if (_winner == AI) {
+            label = "AI Wins";
+        } else if (_draw) {
+            label = "Draw";
+        }
+
+        Gfx.tile(dc, _boardLeft - 4, _boardTop - 4, _cellSize * COLS + 8, _cellSize * ROWS + 8, 0x555555, 0xAAAAAA, 0x000000);
+        dc.setColor(Graphics.COLOR_DK_BLUE, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_boardLeft + _cursorCol * _cellSize, _boardTop, _cellSize, _cellSize * ROWS);
+
+        var radius = _cellSize / 2 - 2;
+        for (var idx = 0; idx < ROWS * COLS; idx++) {
+            var cx = _boardLeft + (idx % COLS) * _cellSize + _cellSize / 2;
+            var cy = _boardTop + (idx / COLS) * _cellSize + _cellSize / 2;
+            if (_cells[idx] == PLAYER) {
+                Gfx.orb(dc, cx, cy, radius, 0x0055FF, 0xAAFFFF, 0x0000AA);
+            } else if (_cells[idx] == AI) {
+                Gfx.orb(dc, cx, cy, radius, 0xFF0000, 0xFFAAAA, 0xAA0000);
+            } else {
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(cx, cy, radius);
+            }
+        }
+
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawRoundedRectangle(_boardLeft + _cursorCol * _cellSize, _boardTop, _cellSize, _cellSize * ROWS, 4);
+        dc.setPenWidth(1);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

@@ -382,12 +382,12 @@ class PoolView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
-        dc.setColor(Graphics.COLOR_DK_RED, Graphics.COLOR_DK_RED);
-        dc.fillRoundedRectangle(_left - 4, _top - 4, _tw + 8, _th + 8, 6);
-        dc.setColor(Graphics.COLOR_DK_GREEN, Graphics.COLOR_DK_GREEN);
-        dc.fillRectangle(_left, _top, _tw, _th);
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        Gfx.tile(dc, _left - 8, _top - 8, _tw + 16, _th + 16, 0xAA5500, 0xFFAA55, 0x550000);
+        dc.setColor(0x005500, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_left - 2, _top - 2, _tw + 4, _th + 4);
+        dc.setColor(0x00AA55, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_left + 2, _top + 2, _tw - 4, _th - 4);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         for (var p = 0; p < 6; p++) {
             dc.fillCircle(_left + (p % 3) * _tw / 2, _top + (p / 3) * _th, _r * 1.7);
@@ -402,6 +402,11 @@ class PoolView extends WatchUi.View {
             for (var i = 2; i < 14; i += 2) {
                 dc.fillCircle(x + dx * _r * i * 1.5, y + dy * _r * i * 1.5, 1);
             }
+            var back = _r * (2 + (_phase == POWER ? _power * 4 : 0.0));
+            dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+            dc.setPenWidth(3);
+            dc.drawLine(x - dx * back, y - dy * back, x - dx * (back + _r * 12), y - dy * (back + _r * 12));
+            dc.setPenWidth(1);
         }
 
         for (var i = 0; i < 16; i++) {
@@ -410,6 +415,8 @@ class PoolView extends WatchUi.View {
             }
             var x = _left + _x[i];
             var y = _top + _y[i];
+            dc.setColor(0x005500, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x + 2, y + 2, _r);
             if (i == 0 || i > 8) {
                 dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
                 dc.fillCircle(x, y, _r);
@@ -426,6 +433,8 @@ class PoolView extends WatchUi.View {
                     dc.fillCircle(x, y, 1);
                 }
             }
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x - _r / 3, y - _r / 3, 1);
         }
 
         var cx = _width / 2;

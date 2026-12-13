@@ -221,6 +221,50 @@ class GravityFlipView extends WatchUi.View {
         _score += 1;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
+        Gfx.stars(dc);
+
+        // Platforms
+        var i = 0;
+        while (i < _platX.size()) {
+            Gfx.tile(dc, _platX[i].toNumber(), _platY[i].toNumber(), _platW[i].toNumber(), _platH[i].toNumber(), 0x55FFFF, 0xFFFFFF, 0x00AAAA);
+            i++;
+        }
+
+        // Player
+        Gfx.tile(dc, _playerX.toNumber(), _playerY.toNumber(), PLAYER_SIZE, PLAYER_SIZE, 0xFFAA00, 0xFFFF55, 0xAA5500);
+
+        // Arrow indicator inside player
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var cx = _playerX.toNumber() + PLAYER_SIZE / 2;
+        var cy = _playerY.toNumber() + PLAYER_SIZE / 2;
+        if (_gravityDown) {
+            dc.fillPolygon([
+                [cx, cy + 3],
+                [cx - 3, cy - 2],
+                [cx + 3, cy - 2]
+            ] as Array<[Numeric, Numeric]>);
+        } else {
+            dc.fillPolygon([
+                [cx, cy - 3],
+                [cx - 3, cy + 2],
+                [cx + 3, cy + 2]
+            ] as Array<[Numeric, Numeric]>);
+        }
+
+        // HUD / Game Over
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        if (_gameOver) {
+            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        } else {
+            Gfx.plate(dc, _width / 2, _height / 14, Graphics.FONT_XTINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

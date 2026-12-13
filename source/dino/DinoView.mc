@@ -227,12 +227,13 @@ class DinoView extends WatchUi.View {
 
     // A small T-rex silhouette instead of a plain square: body, head with an
     // eye, a stubby arm, a running leg, and a tail trailing behind.
+    (:richGfx)
     private function drawDino(dc as Dc) as Void {
         var x = _dinoX.toNumber();
         var y = _dinoY.toNumber();
         var s = _dinoSize;
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+        dc.setColor(0xAAFF55, Graphics.COLOR_TRANSPARENT);
         // Body/torso.
         dc.fillRectangle(x + s / 4, y + s / 3, s * 3 / 4, s * 2 / 3);
         // Head, sitting a bit above and ahead of the torso.
@@ -273,6 +274,60 @@ class DinoView extends WatchUi.View {
         dc.fillRectangle(ox + _obW - armW, armY - armH / 2, armW, armH);
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, 0x000055, 0x000055);
+        Gfx.stars(dc);
+        dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, _groundY.toNumber(), _width, _height - _groundY.toNumber());
+
+        dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(0, _groundY.toNumber(), _width, _groundY.toNumber());
+
+        var i = 0;
+        while (i < _obstacleX.size()) {
+            var ox = _obstacleX[i].toNumber();
+            var oh = _obstacleHeight[i];
+            drawCactus(dc, ox, (_groundY - oh).toNumber(), oh);
+            i++;
+        }
+
+        drawDino(dc);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        if (_gameOver) {
+            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        } else {
+            Gfx.plate(dc, _width / 2, _height / 12, Graphics.FONT_XTINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
+    private function drawDino(dc as Dc) as Void {
+        var x = _dinoX.toNumber();
+        var y = _dinoY.toNumber();
+        var s = _dinoSize;
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+        // Body/torso.
+        dc.fillRectangle(x + s / 4, y + s / 3, s * 3 / 4, s * 2 / 3);
+        // Head, sitting a bit above and ahead of the torso.
+        dc.fillRectangle(x + s / 2, y, s / 2, s / 2);
+        // Tail trailing off the back.
+        dc.fillPolygon([
+            [x + s / 4, y + s / 2],
+            [x, y + s / 2 - 2],
+            [x + s / 4, y + s / 2 + 3]
+        ] as Array<[Numeric, Numeric]>);
+        // Leg.
+        dc.fillRectangle(x + s / 2, y + s, s / 4, s / 4);
+
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + s * 7 / 8, y + s / 5, 1);
+    }
+
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

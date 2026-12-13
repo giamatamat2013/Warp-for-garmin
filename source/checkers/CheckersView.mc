@@ -529,8 +529,7 @@ class CheckersView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x550000);
 
         var label;
         if (_gameOver) {
@@ -538,8 +537,8 @@ class CheckersView extends WatchUi.View {
         } else {
             label = "You: " + countPieces(PLAYER) + "  AI: " + countPieces(AI);
         }
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_width / 2, 2, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+        Gfx.tile(dc, _boardLeft - 4, _boardTop - 4, _cellSize * SIZE + 8, _cellSize * SIZE + 8, 0xAA5500, 0xFFAA55, 0x000000);
 
         var row = 0;
         while (row < SIZE) {
@@ -550,20 +549,17 @@ class CheckersView extends WatchUi.View {
                 var cy = _boardTop + row * _cellSize;
                 var dark = (row + col) % 2 == 1;
                 if (idx == _selected) {
-                    dc.setColor(Graphics.COLOR_DK_BLUE, Graphics.COLOR_TRANSPARENT);
+                    dc.setColor(0x0055AA, Graphics.COLOR_TRANSPARENT);
                 } else if (dark) {
-                    dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+                    dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
                 } else {
-                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                    dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
                 }
                 dc.fillRectangle(cx, cy, _cellSize, _cellSize);
                 col++;
             }
             row++;
         }
-
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(_boardLeft, _boardTop, _cellSize * SIZE, _cellSize * SIZE);
 
         var radius = _cellSize / 2 - 3;
         var i = 0;
@@ -584,11 +580,16 @@ class CheckersView extends WatchUi.View {
                 if (v != EMPTY) {
                     var pcx = _boardLeft + c * _cellSize + _cellSize / 2;
                     var pcy = _boardTop + r * _cellSize + _cellSize / 2;
-                    dc.setColor(isPlayerPiece(v) ? Graphics.COLOR_BLUE : Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
-                    dc.fillCircle(pcx, pcy, radius);
+                    if (isPlayerPiece(v)) {
+                        Gfx.orb(dc, pcx, pcy, radius, 0x0055FF, 0xAAFFFF, 0x0000AA);
+                    } else {
+                        Gfx.orb(dc, pcx, pcy, radius, 0xFF0000, 0xFFAAAA, 0xAA0000);
+                    }
                     if (isKing(v)) {
-                        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-                        dc.drawCircle(pcx, pcy, radius - 3);
+                        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+                        dc.setPenWidth(2);
+                        dc.drawCircle(pcx, pcy, radius / 2);
+                        dc.setPenWidth(1);
                     }
                 }
                 c++;

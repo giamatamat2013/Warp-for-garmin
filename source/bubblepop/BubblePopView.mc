@@ -421,11 +421,9 @@ class BubblePopView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, "Score: " + _score.toString() + "  Best: " + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
 
         var radius = _cell / 2 - 1;
         var r = 0;
@@ -434,8 +432,7 @@ class BubblePopView extends WatchUi.View {
             while (c < COLS) {
                 var k = _grid[slot(r, c)];
                 if (k != EMPTY) {
-                    dc.setColor(COLORS[k], COLORS[k]);
-                    dc.fillCircle(cellX(c), cellY(r), radius);
+                    Gfx.orb(dc, cellX(c), cellY(r), radius, COLORS[k], 0xFFFFFF, 0x555555);
                 }
                 c++;
             }
@@ -452,18 +449,16 @@ class BubblePopView extends WatchUi.View {
             }
         }
         if (_flying) {
-            dc.setColor(COLORS[_current], COLORS[_current]);
-            dc.fillCircle(_px.toNumber(), _py.toNumber(), radius);
+            Gfx.orb(dc, _px.toNumber(), _py.toNumber(), radius, COLORS[_current], 0xFFFFFF, 0x555555);
         }
 
-        dc.setColor(COLORS[_current], COLORS[_current]);
-        dc.fillCircle(_shooterX, _shooterY, radius);
-        dc.setColor(COLORS[_next], COLORS[_next]);
-        dc.fillCircle(_shooterX + _cell * 2, _shooterY, radius * 3 / 4);
+        Gfx.plate(dc, _shooterX - _cell * 2, _shooterY - _cell / 3, Graphics.FONT_XTINY, _score.toString(), Graphics.COLOR_WHITE);
+        Gfx.orb(dc, _shooterX, _shooterY, radius, COLORS[_current], 0xFFFFFF, 0x555555);
+        Gfx.orb(dc, _shooterX + _cell * 2, _shooterY, radius * 3 / 4, COLORS[_next], 0xFFFFFF, 0x555555);
 
         if (_gameOver) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Enter: new game"], [Graphics.FONT_SMALL, Graphics.FONT_XTINY], 6);
+            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Best " + _highScore.toString(), "Enter: new game"], [Graphics.FONT_SMALL, Graphics.FONT_XTINY, Graphics.FONT_XTINY], 6);
         }
     }
 

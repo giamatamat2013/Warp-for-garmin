@@ -292,6 +292,73 @@ class TiltMazeView extends WatchUi.View {
         }
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        Gfx.tile(dc, _boardLeft - 3, _boardTop - 3, _boardSize + 6, _boardSize + 6, 0x000055, 0x5555AA, 0x000000);
+
+        // Top HUD
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, "Level: " + _level.toString() + "  Best: " + _highScore.toString(), Graphics.COLOR_WHITE);
+
+        var n = _gridSize;
+
+        // Draw exit goal (green/red marker)
+        var exitCellX = (_boardLeft + (n - 1) * _cellSize).toNumber();
+        var exitCellY = (_boardTop + (n - 1) * _cellSize).toNumber();
+        Gfx.tile(dc, exitCellX + 1, exitCellY + 1, (_cellSize - 2).toNumber(), (_cellSize - 2).toNumber(), 0x00AA00, 0x55FF55, 0x005500);
+
+        // Draw walls
+        dc.setColor(0xAAAAFF, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
+
+        // Outer border
+        dc.drawRectangle(_boardLeft, _boardTop, _boardSize, _boardSize);
+
+        // Horizontal walls
+        var r = 0;
+        while (r < n - 1) {
+            var c = 0;
+            while (c < n) {
+                if (_wallsH[r * n + c]) {
+                    var x1 = (_boardLeft + c * _cellSize).toNumber();
+                    var x2 = (_boardLeft + (c + 1) * _cellSize).toNumber();
+                    var y = (_boardTop + (r + 1) * _cellSize).toNumber();
+                    dc.drawLine(x1, y, x2, y);
+                }
+                c++;
+            }
+            r++;
+        }
+
+        // Vertical walls
+        r = 0;
+        while (r < n) {
+            var c = 0;
+            while (c < n - 1) {
+                if (_wallsV[r * (n - 1) + c]) {
+                    var x = (_boardLeft + (c + 1) * _cellSize).toNumber();
+                    var y1 = (_boardTop + r * _cellSize).toNumber();
+                    var y2 = (_boardTop + (r + 1) * _cellSize).toNumber();
+                    dc.drawLine(x, y1, x, y2);
+                }
+                c++;
+            }
+            r++;
+        }
+
+        // Draw Ball
+        dc.setPenWidth(1);
+        Gfx.orb(dc, _ballX.toNumber(), _ballY.toNumber(), _ballRadius.toNumber(), 0xFFAA00, 0xFFFFAA, 0xAA5500);
+
+        // Level Won overlay
+        if (_levelWon) {
+            Gfx.plate(dc, _width / 2, _height / 2, Graphics.FONT_SMALL, "Level Complete!", Graphics.COLOR_YELLOW);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

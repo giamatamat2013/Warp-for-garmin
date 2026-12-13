@@ -201,6 +201,29 @@ class BalanceBallView extends WatchUi.View {
         return secs.toString() + "." + tenths.toString() + "s";
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+
+        dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_centerX, _centerY, _boundaryRadius);
+        dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_centerX, _centerY, _boundaryRadius * 9 / 10);
+        dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(_centerX, _centerY, _boundaryRadius / 3);
+        dc.drawCircle(_centerX, _centerY, _boundaryRadius * 2 / 3);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var label = _fallen
+            ? "Fell! " + formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs)
+            : formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs);
+        Gfx.plate(dc, _centerX, dc.getHeight() / 12, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+
+        Gfx.orb(dc, _ballX, _ballY, _ballRadius, _fallen ? 0xFF0000 : 0x00AAFF, 0xAAFFFF, 0x0055AA);
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

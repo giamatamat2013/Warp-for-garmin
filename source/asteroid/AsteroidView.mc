@@ -1,3 +1,4 @@
+import Toybox.System;
 import Toybox.Graphics;
 import Toybox.WatchUi;
 import Toybox.Timer;
@@ -178,6 +179,61 @@ class AsteroidView extends WatchUi.View {
         _astPassed = keptPassed;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        Gfx.stars(dc);
+
+        // Draw asteroids
+        var i = 0;
+        while (i < _astX.size()) {
+            var ax = _astX[i].toNumber();
+            var ay = _astY[i].toNumber();
+            var ar = _astR[i];
+
+            Gfx.orb(dc, ax, ay, ar, 0xAAAAAA, 0xFFFFFF, 0x555555);
+            dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(ax + ar / 4, ay - ar / 5, ar / 5 + 1);
+            dc.fillCircle(ax - ar / 6, ay + ar / 3, ar / 6 + 1);
+            i++;
+        }
+
+        // Draw Ship
+        var sx = _shipX.toNumber();
+        var sy = _shipY.toNumber();
+
+        // Thruster flame
+        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_ORANGE);
+        dc.fillPolygon([
+            [sx + SHIP_W / 2 - 3, sy + SHIP_H],
+            [sx + SHIP_W / 2 + 3, sy + SHIP_H],
+            [sx + SHIP_W / 2, sy + SHIP_H + 4 + System.getTimer() / 80 % 2 * 4]
+        ] as Array<[Numeric, Numeric]>);
+
+        // Ship body
+        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLUE);
+        dc.fillPolygon([
+            [sx + SHIP_W / 2, sy],
+            [sx, sy + SHIP_H],
+            [sx + SHIP_W / 2, sy + SHIP_H - 3],
+            [sx + SHIP_W, sy + SHIP_H]
+        ] as Array<[Numeric, Numeric]>);
+
+        // Cockpit
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+        dc.fillCircle(sx + SHIP_W / 2, sy + SHIP_H / 2, 2);
+
+        // HUD / Game Over
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        if (_gameOver) {
+            TextStack.draw(dc, _width / 2, _height / 2, ["Destroyed!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        } else {
+            Gfx.plate(dc, _width / 2, _height / 14, Graphics.FONT_XTINY, "Score:" + _score.toString() + "  Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

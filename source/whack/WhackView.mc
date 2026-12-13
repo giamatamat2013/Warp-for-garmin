@@ -205,6 +205,55 @@ class WhackView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, 0x005500, 0x00AA00);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, "Score: " + _score.toString() + (_survival ? "  Lives: " + _lives : "  Best: " + _highScore.toString()), Graphics.COLOR_WHITE);
+
+        var holeRadius = _cellSize / 2 - 4;
+        var r = 0;
+        while (r < 3) {
+            var c = 0;
+            while (c < 3) {
+                var idx = r * 3 + c;
+                var cx = _boardLeft + c * _cellSize + _cellSize / 2;
+                var cy = _boardTop + r * _cellSize + _cellSize / 2;
+                dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(cx, cy, holeRadius);
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(cx, cy, holeRadius - 4);
+                if (_moleVisible && idx == _moleIndex) {
+                    var mr = holeRadius * 3 / 5;
+                    Gfx.orb(dc, cx, cy, mr, 0xFFAA55, 0xFFFFAA, 0xAA5500);
+                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                    dc.fillCircle(cx - mr / 3, cy - mr / 5, mr / 7 + 1);
+                    dc.fillCircle(cx + mr / 3, cy - mr / 5, mr / 7 + 1);
+                    dc.setColor(0xFF5555, Graphics.COLOR_TRANSPARENT);
+                    dc.fillCircle(cx, cy + mr / 4, mr / 5 + 1);
+                }
+                c++;
+            }
+            r++;
+        }
+
+        // Button cursor: a yellow ring around the selected hole.
+        var cursorX = _boardLeft + (_cursor % 3) * _cellSize + _cellSize / 2;
+        var cursorY = _boardTop + (_cursor / 3) * _cellSize + _cellSize / 2;
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
+        dc.drawCircle(cursorX, cursorY, holeRadius + 2);
+        dc.setPenWidth(1);
+
+        if (!_roundActive) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            TextStack.draw(dc, _width / 2, _height / 2, [_survival ? "Game Over" : "Time's Up!", "Score: " + _score.toString(), "Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_TINY], 6);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

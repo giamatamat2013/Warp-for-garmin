@@ -896,8 +896,8 @@ class ChessView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x550000);
+        Gfx.tile(dc, _boardLeft - 4, _boardTop - 4, _cellSize * SIZE + 8, _cellSize * SIZE + 8, 0x550000, 0xAA5500, 0x000000);
 
         var checkedKingIdx = -1;
         if (!_gameOver && isKingInCheck(_turn)) {
@@ -914,12 +914,7 @@ class ChessView extends WatchUi.View {
         } else {
             label = "Your move";
         }
-        var labelY = _boardTop - Graphics.getFontHeight(Graphics.FONT_XTINY) - 1;
-        if (labelY < 0) {
-            labelY = 0;
-        }
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_width / 2, labelY, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        Gfx.plate(dc, _width / 2, _boardTop - Graphics.getFontHeight(Graphics.FONT_XTINY) / 2 - 1, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
         var row = 0;
         while (row < SIZE) {
@@ -936,7 +931,7 @@ class ChessView extends WatchUi.View {
                 } else if (idx == _lastFrom || idx == _lastTo) {
                     color = ((row + col) % 2 == 1) ? 0xAAAA00 : 0xFFFF55;
                 } else {
-                    color = ((row + col) % 2 == 1) ? Graphics.COLOR_DK_GRAY : Graphics.COLOR_LT_GRAY;
+                    color = ((row + col) % 2 == 1) ? 0xAA5500 : 0xFFAA55;
                 }
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(x, y, _cellSize, _cellSize);

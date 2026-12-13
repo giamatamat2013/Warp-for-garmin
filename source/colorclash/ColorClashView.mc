@@ -230,8 +230,7 @@ class ColorClashView extends WatchUi.View {
         var cy = y + h / 2;
         var s = w / 6 + 1;
         if (card == WILD) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
-            dc.fillRoundedRectangle(x, y, w, h, 4);
+            Gfx.tile(dc, x, y, w, h, 0xFFFFFF, 0xFFFFFF, 0x555555);
             for (var c = 0; c < 4; c++) {
                 dc.setColor(COLORS[c], COLORS[c]);
                 dc.fillCircle(cx + (c % 2 == 0 ? -s : s), cy + (c < 2 ? -s : s), s);
@@ -239,8 +238,7 @@ class ColorClashView extends WatchUi.View {
             return;
         }
         var color = card / 16;
-        dc.setColor(COLORS[color], COLORS[color]);
-        dc.fillRoundedRectangle(x, y, w, h, 4);
+        Gfx.tile(dc, x, y, w, h, COLORS[color], 0xFFFFFF, 0x000000);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var value = card % 16;
         var text = value == 10 ? "X" : (value == 11 ? "+2" : value.toString());
@@ -259,8 +257,7 @@ class ColorClashView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, 0x000055, 0x0000AA);
         var cx = _width / 2;
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         var w = cardWidth();
@@ -272,13 +269,11 @@ class ColorClashView extends WatchUi.View {
 
         var big = w * 5 / 4;
         drawCard(dc, cx - big / 2, _height * 25 / 100, big, big * 7 / 5, _top);
-        dc.setColor(COLORS[_color], Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx + big, _height * 38 / 100, w / 3);
+        Gfx.orb(dc, cx + big, _height * 38 / 100, w / 3, COLORS[_color], 0xFFFFFF, 0x555555);
 
         var dx = _width / 5;
         var dy = _height * 38 / 100;
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_DK_GRAY);
-        dc.fillRoundedRectangle(dx - w * 3 / 4, dy - h / 3, w * 3 / 2, h * 2 / 3, 4);
+        Gfx.tile(dc, dx - w * 3 / 4, dy - h / 3, w * 3 / 2, h * 2 / 3, 0x555555, 0xAAAAAA, 0x000000);
         dc.setColor(_cursor >= _mine.size() ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(dx, dy, Graphics.FONT_XTINY, "DRAW", center);
 

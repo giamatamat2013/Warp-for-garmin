@@ -311,6 +311,39 @@ class Game2048View extends WatchUi.View {
         return (v > 0 && v <= 4) ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x550000);
+        var span = _cellSize * _gridSize + _cellGap * (_gridSize + 1);
+        Gfx.tile(dc, (_width - span) / 2 - 2, _boardTop - 2, span + 4, span + 4, 0x555555, 0xAAAAAA, 0x000000);
+
+        var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
+        if (!_gameOver) {
+            label += _sideways ? "  L/R" : "  U/D";
+        }
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+
+        for (var r = 0; r < _gridSize; r++) {
+            for (var c = 0; c < _gridSize; c++) {
+                var x = (_width - (_cellSize * _gridSize + _cellGap * (_gridSize + 1))) / 2 + _cellGap + c * (_cellSize + _cellGap);
+                var y = _boardTop + _cellGap + r * (_cellSize + _cellGap);
+                var v = _grid[r][c];
+                if (v > 0) {
+                    Gfx.tile(dc, x, y, _cellSize, _cellSize, tileColor(v), tileColor(v), 0x000000);
+                } else {
+                    dc.setColor(tileColor(v), Graphics.COLOR_TRANSPARENT);
+                    dc.fillRoundedRectangle(x, y, _cellSize, _cellSize, 4);
+                }
+                if (v > 0) {
+                    dc.setColor(textColor(v), Graphics.COLOR_TRANSPARENT);
+                    dc.drawText(x + _cellSize / 2, y + _cellSize / 2, Graphics.FONT_TINY, v.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                }
+            }
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

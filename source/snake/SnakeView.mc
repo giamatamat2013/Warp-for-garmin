@@ -200,25 +200,26 @@ class SnakeView extends WatchUi.View {
         return false;
     }
 
+    (:richGfx)
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
-        dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
         var boardSize = _cellSize * _gridSize;
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0x005500, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_boardLeft, _boardTop, boardSize, boardSize);
+        dc.setColor(0x55AA55, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(_boardLeft, _boardTop, boardSize, boardSize);
 
         drawApple(dc);
 
-        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
         var i = 0;
         while (i < _body.size()) {
             var seg = _body[i];
-            dc.fillRectangle(_boardLeft + seg[1] * _cellSize, _boardTop + seg[0] * _cellSize, _cellSize - 1, _cellSize - 1);
+            var shade = (_body.size() - i) % 2 == 0 ? 0x00FF00 : 0x55FF00;
+            Gfx.tile(dc, _boardLeft + seg[1] * _cellSize, _boardTop + seg[0] * _cellSize, _cellSize - 1, _cellSize - 1, shade, 0xAAFF55, 0x005500);
             i++;
         }
 
@@ -276,6 +277,33 @@ class SnakeView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(eye1x, eye1y, 1);
         dc.fillCircle(eye2x, eye2y, 1);
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
+    function onUpdate(dc as Dc) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
+        dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+
+        var boardSize = _cellSize * _gridSize;
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft, _boardTop, boardSize, boardSize);
+
+        drawApple(dc);
+
+        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
+        var i = 0;
+        while (i < _body.size()) {
+            var seg = _body[i];
+            dc.fillRectangle(_boardLeft + seg[1] * _cellSize, _boardTop + seg[0] * _cellSize, _cellSize - 1, _cellSize - 1);
+            i++;
+        }
+
+        drawFace(dc);
     }
 
 }

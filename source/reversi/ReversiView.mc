@@ -311,8 +311,7 @@ class ReversiView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x005500);
 
         var playerCount = countDiscs(PLAYER);
         var aiCount = countDiscs(AI);
@@ -330,14 +329,10 @@ class ReversiView extends WatchUi.View {
         } else {
             label = "You: " + playerCount + "  AI: " + aiCount;
         }
-        dc.drawText(_width / 2, 2, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        var i = 0;
-        while (i <= SIZE) {
-            dc.drawLine(_boardLeft + i * _cellSize, _boardTop, _boardLeft + i * _cellSize, _boardTop + _cellSize * SIZE);
-            dc.drawLine(_boardLeft, _boardTop + i * _cellSize, _boardLeft + _cellSize * SIZE, _boardTop + i * _cellSize);
-            i++;
+        for (var i = 0; i < SIZE * SIZE; i++) {
+            Gfx.tile(dc, _boardLeft + (i % SIZE) * _cellSize + 1, _boardTop + (i / SIZE) * _cellSize + 1, _cellSize - 1, _cellSize - 1, 0x00AA00, 0x55AA55, 0x005500);
         }
 
         var radius = _cellSize / 2 - 2;
@@ -349,11 +344,9 @@ class ReversiView extends WatchUi.View {
                 var cx = _boardLeft + c * _cellSize + _cellSize / 2;
                 var cy = _boardTop + r * _cellSize + _cellSize / 2;
                 if (_cells[idx] == PLAYER) {
-                    dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
-                    dc.fillCircle(cx, cy, radius);
+                    Gfx.orb(dc, cx, cy, radius, 0x0055FF, 0xAAFFFF, 0x0000AA);
                 } else if (_cells[idx] == AI) {
-                    dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
-                    dc.fillCircle(cx, cy, radius);
+                    Gfx.orb(dc, cx, cy, radius, 0xFF0000, 0xFFAAAA, 0xAA0000);
                 }
                 c++;
             }

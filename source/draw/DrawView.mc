@@ -429,14 +429,19 @@ class DrawView extends WatchUi.View {
         }
         dc.setPenWidth(1);
 
-        dc.setColor(currentColor(), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(_width / 2, 14, 8);
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(_width / 2, 14, 8);
+        // Current color as a ringed bead; the cursor gets a dark outline so it
+        // shows on any paint.
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_width / 2, 20, 14);
+        Gfx.orb(dc, _width / 2, 20, 11, currentColor(), Graphics.COLOR_WHITE, Graphics.COLOR_DK_GRAY);
 
         centerCursorIfNeeded();
         dc.setColor(_penDown ? Graphics.COLOR_RED : Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(_cursorX, _cursorY, 5);
+        dc.setPenWidth(2);
+        dc.drawCircle(_cursorX, _cursorY, 6);
+        dc.setPenWidth(1);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(_cursorX, _cursorY, 8);
     }
 
 }

@@ -164,6 +164,38 @@ class SkyJumpView extends WatchUi.View {
         return (_climbed / 10.0).toNumber();
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, 0x000055, 0x0000AA);
+        Gfx.stars(dc);
+
+        for (var i = 0; i < PLATFORMS; i++) {
+            Gfx.tile(dc, _platX[i], _platY[i], PLATFORM_W, PLATFORM_H, 0x55FF00, 0xAAFF55, 0x00AA00);
+        }
+
+        Gfx.orb(dc, _px, _py, PLAYER_R, _gameOver ? 0xFF0000 : 0xFFAA00, 0xFFFFAA, 0xAA5500);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_px - PLAYER_R / 3, _py, PLAYER_R / 6 + 1);
+        dc.fillCircle(_px + PLAYER_R / 3, _py, PLAYER_R / 6 + 1);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var label = score().toString() + "  Best:" + _highScore.toString();
+        Gfx.plate(dc, _width / 2, _height / 12, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+        if (_gameOver) {
+            dc.drawText(_width / 2, _height / 2, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.skyjump_over) as String, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    function isGameOver() as Boolean {
+        return _gameOver;
+    }
+
+    function width() as Number {
+        return _width;
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
@@ -185,14 +217,6 @@ class SkyJumpView extends WatchUi.View {
         if (_gameOver) {
             dc.drawText(_width / 2, _height / 2, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.skyjump_over) as String, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
-    }
-
-    function isGameOver() as Boolean {
-        return _gameOver;
-    }
-
-    function width() as Number {
-        return _width;
     }
 
 }

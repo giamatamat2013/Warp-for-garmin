@@ -193,6 +193,60 @@ class RacingView extends WatchUi.View {
         _botPassed = keptPassed;
     }
 
+    private var _scroll as Number = 0;
+
+    (:richGfx)
+    private function drawCar(dc as Dc, x as Numeric, y as Numeric, color as Number, light as Number, dark as Number) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x - 2, y + CAR_HEIGHT / 8, CAR_WIDTH + 4, CAR_HEIGHT / 4);
+        dc.fillRectangle(x - 2, y + CAR_HEIGHT * 5 / 8, CAR_WIDTH + 4, CAR_HEIGHT / 4);
+        Gfx.tile(dc, x, y, CAR_WIDTH, CAR_HEIGHT, color, light, dark);
+        dc.setColor(0xAAFFFF, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x + CAR_WIDTH / 5, y + CAR_HEIGHT / 4, CAR_WIDTH * 3 / 5, CAR_HEIGHT / 5);
+    }
+
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, 0x005500, 0x00AA00);
+
+        var roadWidth = _laneWidth * _lanes;
+        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_DK_GRAY);
+        dc.fillRectangle(_roadLeft, _roadTop, roadWidth, _roadBottom - _roadTop);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_roadLeft - 3, _roadTop, 3, _roadBottom - _roadTop);
+        dc.fillRectangle(_roadLeft + roadWidth, _roadTop, 3, _roadBottom - _roadTop);
+        // Dashes scroll while the race is on.
+        if (!_gameOver) {
+            _scroll = (_scroll + 7) % 24;
+        }
+        var lane;
+        for (lane = 1; lane < _lanes; lane++) {
+            var x = (_roadLeft + _laneWidth * lane).toNumber();
+            for (var y = _roadTop.toNumber() + _scroll; y < _roadBottom; y += 24) {
+                dc.fillRectangle(x - 1, y, 2, 12);
+            }
+        }
+
+        var i = 0;
+        while (i < _botY.size()) {
+            var bx = laneCenterX(_botLane[i]);
+            drawCar(dc, bx - CAR_WIDTH / 2.0, _botY[i], 0xFF0000, 0xFF5555, 0xAA0000);
+            i++;
+        }
+
+        drawCar(dc, _carX - CAR_WIDTH / 2.0, _playerY, 0x00AAFF, 0xAAFFFF, 0x0055AA);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        if (_gameOver) {
+            TextStack.draw(dc, _width / 2, _height / 2, ["Crashed!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        } else {
+            Gfx.plate(dc, _width / 2, _height / 14, Graphics.FONT_XTINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

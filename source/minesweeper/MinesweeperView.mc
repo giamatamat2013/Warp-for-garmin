@@ -350,10 +350,8 @@ class MinesweeperView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var label = "Hold a cell to flag";
         if (_gameOver) {
             if (_won) {
@@ -362,7 +360,7 @@ class MinesweeperView extends WatchUi.View {
                 label = "Boom! Game Over";
             }
         }
-        dc.drawText(_width / 2, 2, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
         var n = _gridSize;
         var r = 0;
@@ -399,27 +397,25 @@ class MinesweeperView extends WatchUi.View {
         var y = _boardTop + row * _cellSize;
 
         if (!_revealed[idx]) {
-            dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_DK_GRAY);
-            dc.fillRectangle(x + 1, y + 1, _cellSize - 1, _cellSize - 1);
+            Gfx.tile(dc, x + 1, y + 1, _cellSize - 1, _cellSize - 1, 0x5555AA, 0xAAAAFF, 0x000055);
             if (_flags[idx]) {
                 drawFlag(dc, x, y);
             }
             return;
         }
 
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(x, y, _cellSize, _cellSize);
+        dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x + 1, y + 1, _cellSize - 1, _cellSize - 1);
 
         if (_mines[idx]) {
-            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_RED);
-            dc.fillCircle(x + _cellSize / 2, y + _cellSize / 2, _cellSize / 3);
+            Gfx.orb(dc, x + _cellSize / 2, y + _cellSize / 2, _cellSize / 3, 0xFF0000, 0xFFFFFF, 0x550000);
             return;
         }
 
         var count = _counts[idx];
         if (count > 0) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x + _cellSize / 2, y + _cellSize / 2 - _cellSize / 4, Graphics.FONT_XTINY, count.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.setColor(count == 1 ? 0x55FFFF : (count == 2 ? 0x55FF55 : (count == 3 ? 0xFF5555 : 0xFFFF55)), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x + _cellSize / 2, y + _cellSize / 2, Graphics.FONT_XTINY, count.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 

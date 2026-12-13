@@ -231,6 +231,68 @@ class FlappyView extends WatchUi.View {
     // Small composite sprite instead of a plain circle: an oval body, a
     // beak pointing the direction of travel, an eye, and a wing that flaps
     // up on a rising flap and trails down while falling.
+    (:richGfx)
+    private function drawBird(dc as Dc) as Void {
+        var x = _birdX.toNumber();
+        var y = _birdY.toNumber();
+        var r = _birdR;
+
+        Gfx.orb(dc, x, y, r, 0xFFFF00, 0xFFFFAA, 0xAA5500);
+
+        var wingUp = _birdVelY < 0;
+        var wingY = wingUp ? y - r / 2 : y + r / 3;
+        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([
+            [x - r / 2, y],
+            [x + r / 4, wingY],
+            [x - r, y + r / 3]
+        ] as Array<[Numeric, Numeric]>);
+
+        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([
+            [x + r - 1, y - r / 3],
+            [x + r - 1, y + r / 3],
+            [x + r + r / 2, y]
+        ] as Array<[Numeric, Numeric]>);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + r / 3, y - r / 2, r / 3);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + r / 3 + 1, y - r / 2, r / 6);
+    }
+
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, 0x0055AA, 0x00AAFF);
+
+        var i = 0;
+        while (i < _pipeX.size()) {
+            var px = _pipeX[i].toNumber();
+            var gapY = _pipeGapY[i];
+            var range = verticalHalfRangeAt(_pipeX[i]);
+            var top = (_centerY - range).toNumber();
+            var bottom = (_centerY + range).toNumber();
+            var gapTop = (gapY - _gapHeight / 2.0).toNumber();
+            var gapBottom = (gapY + _gapHeight / 2.0).toNumber();
+            Gfx.tile(dc, px, top, _pipeW, gapTop - top, 0x00FF00, 0xAAFFAA, 0x00AA00);
+            Gfx.tile(dc, px, gapBottom, _pipeW, bottom - gapBottom, 0x00FF00, 0xAAFFAA, 0x00AA00);
+            Gfx.tile(dc, px - 3, gapTop - 8, _pipeW + 6, 8, 0x00FF00, 0xAAFFAA, 0x00AA00);
+            Gfx.tile(dc, px - 3, gapBottom, _pipeW + 6, 8, 0x00FF00, 0xAAFFAA, 0x00AA00);
+            i++;
+        }
+
+        drawBird(dc);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        if (_gameOver) {
+            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        } else {
+            Gfx.plate(dc, _width / 2, _height / 12, Graphics.FONT_XTINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     private function drawBird(dc as Dc) as Void {
         var x = _birdX.toNumber();
         var y = _birdY.toNumber();
@@ -261,6 +323,7 @@ class FlappyView extends WatchUi.View {
         dc.fillCircle(x + r / 3 + 1, y - r / 2, r / 6);
     }
 
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

@@ -235,8 +235,7 @@ class RoadHopView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
 
         dc.setColor(Graphics.COLOR_DK_GREEN, Graphics.COLOR_DK_GREEN);
         dc.fillRectangle(0, 0, _width, _rowH);
@@ -245,23 +244,33 @@ class RoadHopView extends WatchUi.View {
         dc.fillRectangle(0, _rowH, _width, LANES * _rowH);
 
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        for (var r = 1; r <= START_ROW; r++) {
-            dc.drawLine(0, r * _rowH, _width, r * _rowH);
+        for (var r = 2; r < START_ROW; r++) {
+            for (var x = 0; x < _width; x += 24) {
+                dc.fillRectangle(x, r * _rowH, 12, 2);
+            }
         }
 
         var carH = _rowH * 2 / 3;
         for (var l = 0; l < LANES; l++) {
             var rowTop = (l + 1) * _rowH;
             for (var i = 0; i < CARS_PER_LANE; i++) {
-                dc.setColor(CAR_COLORS[(l + i) % CAR_COLORS.size()], Graphics.COLOR_TRANSPARENT);
-                dc.fillRoundedRectangle(carLeft(l, i), rowTop + (_rowH - carH) / 2, _carW, carH, 3);
+                var cx = carLeft(l, i);
+                Gfx.tile(dc, cx, rowTop + (_rowH - carH) / 2, _carW, carH, CAR_COLORS[(l + i) % CAR_COLORS.size()], 0xFFFFFF, 0x000000);
+                dc.setColor(0x000055, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(cx + _carW / 3, rowTop + (_rowH - carH / 2) / 2, _carW / 3, carH / 2);
             }
         }
 
         var fx = _col * _colW + _colW / 2;
         var fy = _row * _rowH + _rowH / 2;
-        dc.setColor(_flash > 0 ? Graphics.COLOR_RED : Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(fx, fy, _colW * 3 / 10 + 1);
+        var fr = _colW * 3 / 10 + 1;
+        Gfx.orb(dc, fx, fy, fr, _flash > 0 ? 0xFF0000 : 0x55FF00, 0xAAFFAA, 0x005500);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(fx - fr / 2, fy - fr * 2 / 3, fr / 3 + 1);
+        dc.fillCircle(fx + fr / 2, fy - fr * 2 / 3, fr / 3 + 1);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(fx - fr / 2, fy - fr * 2 / 3, fr / 6 + 1);
+        dc.fillCircle(fx + fr / 2, fy - fr * 2 / 3, fr / 6 + 1);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_width / 2, _rowH / 2, Graphics.FONT_XTINY,

@@ -174,8 +174,7 @@ class BlackjackView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_DK_GREEN, Graphics.COLOR_DK_GREEN);
-        dc.clear();
+        Gfx.bg(dc, 0x005500, 0x00AA00);
         var cx = _width / 2;
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -183,9 +182,9 @@ class BlackjackView extends WatchUi.View {
         if (_phase == BETTING) {
             TextStack.draw(dc, cx, _height * 2 / 5, ["Chips " + _chips, "Bet " + _bet, "Best " + HighScores.get(BEST_KEY)],
                 [Graphics.FONT_SMALL, Graphics.FONT_MEDIUM, Graphics.FONT_XTINY], 4);
-            dc.drawText(_width / 6, _height * 3 / 4, Graphics.FONT_MEDIUM, "-", center);
-            dc.drawText(cx, _height * 3 / 4, Graphics.FONT_SMALL, "DEAL", center);
-            dc.drawText(_width * 5 / 6, _height * 3 / 4, Graphics.FONT_MEDIUM, "+", center);
+            Gfx.plate(dc, _width / 6, _height * 3 / 4, Graphics.FONT_MEDIUM, "-", Graphics.COLOR_WHITE);
+            Gfx.plate(dc, cx, _height * 3 / 4, Graphics.FONT_SMALL, "DEAL", Graphics.COLOR_YELLOW);
+            Gfx.plate(dc, _width * 5 / 6, _height * 3 / 4, Graphics.FONT_MEDIUM, "+", Graphics.COLOR_WHITE);
             return;
         }
 
@@ -197,8 +196,8 @@ class BlackjackView extends WatchUi.View {
         dc.drawText(cx, _height * 44 / 100, Graphics.FONT_XTINY, playing ? "You " + handValue(_player) : _result + "  " + handValue(_player), center);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (playing) {
-            dc.drawText(_width * 3 / 10, _height * 83 / 100, Graphics.FONT_SMALL, "HIT", center);
-            dc.drawText(_width * 7 / 10, _height * 83 / 100, Graphics.FONT_SMALL, "STAND", center);
+            Gfx.plate(dc, _width * 3 / 10, _height * 83 / 100, Graphics.FONT_SMALL, "HIT", Graphics.COLOR_GREEN);
+            Gfx.plate(dc, _width * 7 / 10, _height * 83 / 100, Graphics.FONT_SMALL, "STAND", Graphics.COLOR_RED);
         } else {
             dc.drawText(cx, _height * 85 / 100, Graphics.FONT_XTINY, "Chips " + _chips, center);
         }

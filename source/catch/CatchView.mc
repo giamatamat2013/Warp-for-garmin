@@ -177,6 +177,49 @@ class CatchView extends WatchUi.View {
         _highScore = HighScores.get(HIGH_SCORE_KEY);
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, 0x000055, 0x0055AA);
+        dc.setColor(0x005500, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, (_basketY + _basketH).toNumber(), _width, _height);
+
+        // Fruit: a red apple with a green leaf.
+        for (var i = 0; i < _fruitY.size(); i++) {
+            var cx = (_fruitX[i] + FRUIT / 2.0).toNumber();
+            var cy = (_fruitY[i] + FRUIT / 2.0).toNumber();
+            Gfx.orb(dc, cx, cy, FRUIT / 2, 0xFF0000, 0xFFAAAA, 0xAA0000);
+            dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(cx, cy - FRUIT / 2 - 3, 2, 4);
+        }
+
+        // Basket: an orange trapezoid with a yellow rim.
+        var left = (_basketX - _basketW / 2.0).toNumber();
+        var right = (_basketX + _basketW / 2.0).toNumber();
+        var top = _basketY.toNumber();
+        var bottom = (_basketY + _basketH).toNumber();
+        var inset = (_basketW * 0.14).toNumber();
+        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[left, top], [right, top], [right - inset, bottom], [left + inset, bottom]]);
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(left, top, right - left, 3);
+        dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+        for (var i = 1; i < 5; i++) {
+            var x = left + (right - left) * i / 5;
+            dc.drawLine(x, top + 3, x, bottom);
+        }
+
+        var hud = "Score " + _score.toString() + "  Lives " + _lives.toString() + "  Best " + _highScore.toString();
+        Gfx.plate(dc, _width / 2, _height / 10, Graphics.FONT_XTINY, hud, Graphics.COLOR_WHITE);
+
+        if (_gameOver) {
+            TextStack.draw(dc, _width / 2, _height / 2,
+                ["Game Over", "Score " + _score.toString() + "  Best " + _highScore.toString(), "Tap or Enter to play again"],
+                [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], 6);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

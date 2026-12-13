@@ -208,6 +208,42 @@ class SimonView extends WatchUi.View {
         return Graphics.COLOR_YELLOW;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var roundNum = _sequence.size() - 1;
+        var label = (_state == STATE_GAME_OVER) ? "Game Over  " + roundNum.toString() + "  Best:" + _highScore.toString() : "Score: " + roundNum.toString() + "  Best:" + _highScore.toString();
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+
+        var half = _boardSize / 2;
+        var q = 0;
+        while (q < 4) {
+            var col = q % 2;
+            var row = q / 2;
+            var x = _boardLeft + col * half;
+            var y = _boardTop + row * half;
+            var baseColor = quadrantColor(q);
+            Gfx.tile(dc, x + 2, y + 2, half - 4, half - 4, baseColor, q == _activeQuadrant ? 0xFFFFFF : baseColor, 0x555555);
+            if (q == _activeQuadrant) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(5);
+                dc.drawRoundedRectangle(x + 4, y + 4, half - 8, half - 8, half / 8);
+                dc.setPenWidth(1);
+            }
+            q++;
+        }
+
+        // Button cursor: a yellow frame around the selected pad.
+        var cursorCol = _cursor % 2;
+        var cursorRow = _cursor / 2;
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft + cursorCol * half + 1, _boardTop + cursorRow * half + 1, half - 2, half - 2);
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

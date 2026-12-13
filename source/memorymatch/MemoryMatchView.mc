@@ -200,6 +200,49 @@ class MemoryMatchView extends WatchUi.View {
         _best = HighScores.getRaw(BEST_KEY);
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x005555);
+
+        var label = "Moves: " + _moves.toString();
+        if (_won) {
+            label = "Solved in " + _moves.toString() + " moves!";
+        } else if (_best != null) {
+            label += "  Best:" + (_best as Number).toString();
+        }
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+
+        var i = 0;
+        while (i < _values.size()) {
+            var row = i / COLS;
+            var col = i % COLS;
+            var cx = _boardLeft + col * _cellSize;
+            var cy = _boardTop + row * _cellSize;
+            var pad = 2;
+            if (_matched[i] || _revealed[i]) {
+                var color = CARD_COLORS[_values[i] % CARD_COLORS.size()];
+                Gfx.tile(dc, cx + pad, cy + pad, _cellSize - pad * 2, _cellSize - pad * 2, color, 0xFFFFFF, 0x555555);
+                if (_matched[i]) {
+                    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                    dc.drawRoundedRectangle(cx + pad, cy + pad, _cellSize - pad * 2, _cellSize - pad * 2, 4);
+                }
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(cx + _cellSize / 2, cy + _cellSize / 2 - _cellSize / 4, Graphics.FONT_SMALL, _values[i].toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            } else {
+                Gfx.tile(dc, cx + pad, cy + pad, _cellSize - pad * 2, _cellSize - pad * 2, 0x0055AA, 0x55AAFF, 0x000055);
+                dc.setColor(0x55AAFF, Graphics.COLOR_TRANSPARENT);
+                dc.drawCircle(cx + _cellSize / 2, cy + _cellSize / 2, _cellSize / 6);
+            }
+            i++;
+        }
+
+        // Button cursor: a yellow frame around the selected card.
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(_boardLeft + (_cursor % COLS) * _cellSize + 1, _boardTop + (_cursor / COLS) * _cellSize + 1, _cellSize - 2, _cellSize - 2, 4);
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

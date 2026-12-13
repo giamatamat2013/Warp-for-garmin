@@ -81,6 +81,10 @@ class BowlingView extends WatchUi.View {
 
     private var _timer as Timer.Timer?;
 
+    // Banner shown for a moment after a strike, spare or gutter ball.
+    private var _flashText as String = "";
+    private var _flashTicks as Number = 0;
+
     // Button aiming: LEFT/RIGHT turn the throw, UP/DOWN change its strength.
     private var _buttonMode as Boolean = false;
     private var _buttonAngle as Float = 0.0;
@@ -173,6 +177,9 @@ class BowlingView extends WatchUi.View {
             updateBall();
         }
         updateFallingPins();
+        if (_flashTicks > 0) {
+            _flashTicks--;
+        }
         WatchUi.requestUpdate();
     }
 
@@ -191,6 +198,7 @@ class BowlingView extends WatchUi.View {
         _frameRollIndex = 0;
         _gameOver = false;
         _finalScore = 0;
+        _flashTicks = 0;
         resetPinsFullRack();
         resetBallToStart();
     }
@@ -510,6 +518,10 @@ class BowlingView extends WatchUi.View {
     private function resolveRoll() as Void {
         var pins = _gutter ? 0 : (_standingAtRollStart - countStanding());
         _rolls.add(pins);
+        if (_gutter || pins == 10 || (pins > 0 && countStanding() == 0)) {
+            _flashText = _gutter ? "GUTTER" : (pins == 10 ? "STRIKE!" : "SPARE!");
+            _flashTicks = 30;
+        }
         _frameRolls.add(pins);
         advanceFrameState(pins);
         resetBallToStart();
@@ -606,11 +618,189 @@ class BowlingView extends WatchUi.View {
         return score;
     }
 
+    // Pins are drawn upright (body, neck, head); a falling pin's head swings
+    // toward its fall direction while it slides, so it visibly topples.
+    (:richGfx)
+    private function drawPin(dc as Dc, i as Number) as Void {
+        var state = _pinState[i];
+        var r = _pinRadius;
+        var t = 0.0;
+        if (state != PIN_STANDING) {
+            t = state == PIN_FALLING ? _pinFallProgress[i] : 1.0;
+        }
+        var x = (_pinX[i] + _pinFallDirX[i] * t * r * 1.8).toNumber();
+        var y = (_pinY[i] + _pinFallDirY[i] * t * r * 1.8).toNumber();
+        var headX = x + (_pinFallDirX[i] * t * r * 1.6).toNumber();
+        var headY = y + (_pinFallDirY[i] * t * r * 1.6 - (1.0 - t) * r * 1.5).toNumber();
+        var down = state == PIN_DOWN;
+
+        if (!down) {
+            dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x + r / 3, y + r / 3, r);
+        }
+        var body = down ? 0x555555 : Graphics.COLOR_WHITE;
+        dc.setColor(body, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, r);
+        dc.setPenWidth(r);
+        dc.drawLine(x, y, headX, headY);
+        dc.setPenWidth(1);
+        dc.fillCircle(headX, headY, r * 2 / 3);
+        if (!down) {
+            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
+            dc.setPenWidth(r > 5 ? r / 3 : 2);
+            var nx = (x + headX) / 2;
+            var ny = (y + headY) / 2;
+            var px = (y - headY) * 2 / 5;
+            var py = (headX - x) * 2 / 5;
+            dc.drawLine(nx - px, ny - py, nx + px, ny + py);
+            dc.setPenWidth(1);
+        }
+    }
+
+    // Wooden lane between two gutters, with the aiming arrows and foul line.
+    (:richGfx)
+    private function drawLane(dc as Dc) as Void {
+        dc.setColor(0x000055, 0x000055);
+        dc.clear();
+
+        var laneW = _laneRight - _laneLeft;
+        var gutter = _width / 20;
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_laneLeft - gutter, 0, laneW + gutter * 2, _height);
+        dc.setColor(0xAA5500, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_laneLeft, 0, laneW, _height);
+
+        dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
+        for (var i = 1; i < 6; i++) {
+            var x = _laneLeft + laneW * i / 6;
+            dc.drawLine(x, 0, x, _height);
+        }
+
+        var size = _width / 50 + 2;
+        dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+        for (var i = -2; i <= 2; i++) {
+            var x = _width / 2 + i * laneW / 6;
+            var y = _height * 3 / 5 + (i < 0 ? -i : i) * size;
+            dc.fillPolygon([[x, y - size], [x - size / 2 - 1, y + size], [x + size / 2 + 1, y + size]]);
+        }
+        dc.fillRectangle(_laneLeft, _height * 4 / 5, laneW, 2);
+
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(_laneLeft - 1, 0, 2, _height);
+        dc.fillRectangle(_laneRight - 1, 0, 2, _height);
+    }
+
+    (:richGfx)
+    private function drawBall(dc as Dc) as Void {
+        var x = _ballX.toNumber();
+        var y = _ballY.toNumber();
+        var r = _ballRadius;
+        if (_ballMoving) {
+            dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+            for (var i = 3; i >= 1; i--) {
+                dc.fillCircle((_ballX - _ballVelX * i * 1.5).toNumber(), (_ballY - _ballVelY * i * 1.5).toNumber(), r * (5 - i) / 5);
+            }
+        }
+        dc.setColor(0x550000, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + r / 3, y + r / 3, r);
+        dc.setColor(0x0000AA, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, r);
+        dc.setColor(0x0055FF, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x - r / 6, y - r / 6, r * 3 / 4);
+        dc.setColor(0x55AAFF, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x - r / 2, y - r / 2, r / 5);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        var hole = r / 7 + 1;
+        dc.fillCircle(x, y - r / 4, hole);
+        dc.fillCircle(x + r * 2 / 5, y - r / 8, hole);
+        dc.fillCircle(x + r / 6, y + r / 4, hole);
+    }
+
+    // Dotted aim line from the ball toward (toX, toY).
+    (:richGfx)
+    private function drawGuide(dc as Dc, toX as Number, toY as Number) as Void {
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        var dot = _width / 140 + 1;
+        for (var i = 2; i <= 8; i++) {
+            dc.fillCircle(_ballStartX.toNumber() + (toX - _ballStartX.toNumber()) * i / 8,
+                _ballStartY.toNumber() + (toY - _ballStartY.toNumber()) * i / 8, dot);
+        }
+    }
+
+    // Lets the player see their pull building even after their finger hits
+    // the bezel and stops moving net-outward, since power keeps accumulating
+    // from wiggling in place (see _aimPower).
+    (:richGfx)
+    private function drawPowerMeter(dc as Dc, pull as Float) as Void {
+        var barW = _width * 2 / 5;
+        var barH = _height / 40 + 2;
+        var barX = (_width - barW) / 2;
+        var barY = _height - _height / 16;
+        var frac = pull / MAX_PULL;
+        if (frac > 1.0) {
+            frac = 1.0;
+        }
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(barX - 2, barY - 2, barW + 4, barH + 4, barH / 2 + 2);
+        dc.setColor(frac > 0.75 ? Graphics.COLOR_RED : (frac > 0.4 ? Graphics.COLOR_YELLOW : Graphics.COLOR_GREEN), Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(barX, barY, (barW * frac).toNumber(), barH);
+    }
+
+    // Centered text on a dark rounded plate.
+    (:richGfx)
+    private function drawPlate(dc as Dc, y as Number, font as Graphics.FontDefinition, text as String, color as Number) as Void {
+        var w = dc.getTextWidthInPixels(text, font) + _width / 20;
+        var h = dc.getFontHeight(font);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(_width / 2 - w / 2, y - h / 2, w, h, h / 3);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_width / 2, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        if (dc has :setAntiAlias) {
+            dc.setAntiAlias(true);
+        }
+        drawLane(dc);
+
+        // Back row first, so nearer pins overlap the ones behind them.
+        for (var i = 0; i < NUM_PINS; i++) {
+            drawPin(dc, i);
+        }
+
+        if (_aiming) {
+            drawGuide(dc, _aimCurX, _aimCurY);
+            drawPowerMeter(dc, _aimPower);
+        } else if (_buttonMode && !_ballMoving && !_gameOver) {
+            drawGuide(dc, _ballStartX.toNumber() + (Math.sin(_buttonAngle) * _height / 3).toNumber(),
+                _ballStartY.toNumber() - (Math.cos(_buttonAngle) * _height / 3).toNumber());
+            drawPowerMeter(dc, _buttonPull);
+            drawPlate(dc, _height * 7 / 10, Graphics.FONT_XTINY, _powerStep ? "Power" : "Aim", Graphics.COLOR_YELLOW);
+        }
+
+        drawBall(dc);
+
+        var headerY = _height / 14;
+        if (_gameOver) {
+            drawPlate(dc, headerY, Graphics.FONT_XTINY, "Game Over", Graphics.COLOR_WHITE);
+            drawPlate(dc, _height / 2, Graphics.FONT_MEDIUM, "Score " + _finalScore.toString(), Graphics.COLOR_YELLOW);
+        } else {
+            drawPlate(dc, headerY, Graphics.FONT_XTINY, "Frame " + _frame.toString() + "  Score " + computeScore(_rolls, true).toString(), Graphics.COLOR_WHITE);
+        }
+        if (_flashTicks > 0 && !_gameOver) {
+            var color = _flashText.equals("GUTTER") ? Graphics.COLOR_LT_GRAY : ((_flashTicks / 4) % 2 == 0 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE);
+            drawPlate(dc, _height / 2, Graphics.FONT_MEDIUM, _flashText, color);
+        }
+    }
+
+    // Flat drawing for the low-memory watches.
     // Standing pins are a plain circle; a falling pin's circle shrinks and
     // slides along its fall direction as it topples, and a downed pin is
     // left lying flat at the end of that slide - so a knocked pin visibly
     // falls (and can be seen falling into its neighbors) instead of just
     // vanishing.
+    (:plainGfx)
     private function drawPin(dc as Dc, i as Number) as Void {
         var state = _pinState[i];
         if (state == PIN_STANDING) {
@@ -638,6 +828,7 @@ class BowlingView extends WatchUi.View {
     // Lets the player see their pull building even after their finger hits
     // the bezel and stops moving net-outward, since power keeps accumulating
     // from wiggling in place (see _aimPower).
+    (:plainGfx)
     private function drawPowerMeter(dc as Dc, pull as Float) as Void {
         var barW = _width - 20;
         var barX = 10;
@@ -652,6 +843,7 @@ class BowlingView extends WatchUi.View {
         dc.fillRectangle(barX, barY, (barW * frac).toNumber(), 8);
     }
 
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_DK_GREEN, Graphics.COLOR_DK_GREEN);
         dc.clear();

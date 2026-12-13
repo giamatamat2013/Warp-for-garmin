@@ -135,6 +135,49 @@ class LightsOutView extends WatchUi.View {
         press(_cursor);
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
+        Gfx.tile(dc, _boardLeft - 3, _boardTop - 3, _cell * SIZE + 6, _cell * SIZE + 6, 0x000000, 0x555555, 0x000000);
+
+        var best = (_best == null) ? "-" : (_best as Number).toString();
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, "Moves " + _moves.toString() + "  Best " + best, Graphics.COLOR_WHITE);
+
+        var pad = _cell / 12 + 1;
+        var side = _cell - pad * 2;
+        for (var row = 0; row < SIZE; row++) {
+            for (var col = 0; col < SIZE; col++) {
+                var idx = row * SIZE + col;
+                var x = _boardLeft + col * _cell + pad;
+                var y = _boardTop + row * _cell + pad;
+                if (_lit[idx]) {
+                    Gfx.tile(dc, x, y, side, side, 0xFFAA00, 0xFFFF55, 0xAA5500);
+                    dc.setColor(0xFFFFAA, Graphics.COLOR_TRANSPARENT);
+                    dc.fillCircle(x + side / 2, y + side / 2, side / 4);
+                } else {
+                    Gfx.tile(dc, x, y, side, side, 0x555555, 0xAAAAAA, 0x000000);
+                }
+                if (idx == _cursor && !_won) {
+                    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                    dc.setPenWidth(3);
+                    dc.drawRoundedRectangle(x - 2, y - 2, side + 4, side + 4, 7);
+                    dc.setPenWidth(1);
+                }
+            }
+        }
+
+        if (_won) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.fillRoundedRectangle(_width / 6, _height / 3, _width * 2 / 3, _height / 3, 10);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            TextStack.draw(dc, _width / 2, _height / 2,
+                ["Solved in " + _moves.toString() + " moves", "Tap for a new board"],
+                [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
@@ -173,6 +216,7 @@ class LightsOutView extends WatchUi.View {
         if (_won) {
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
             dc.fillRoundedRectangle(_width / 6, _height / 3, _width * 2 / 3, _height / 3, 10);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             TextStack.draw(dc, _width / 2, _height / 2,
                 ["Solved in " + _moves.toString() + " moves", "Tap for a new board"],
                 [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);

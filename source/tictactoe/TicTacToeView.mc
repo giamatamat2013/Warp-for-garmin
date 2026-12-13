@@ -280,6 +280,51 @@ class TicTacToeView extends WatchUi.View {
         return true;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
+
+        var label = "Pick a square";
+        var color = Graphics.COLOR_WHITE;
+        if (_winner == PLAYER) {
+            label = "You Win!";
+            color = Graphics.COLOR_GREEN;
+        } else if (_winner == AI) {
+            label = "AI Wins";
+            color = Graphics.COLOR_RED;
+        } else if (_draw) {
+            label = "Draw";
+            color = Graphics.COLOR_YELLOW;
+        }
+
+        for (var idx = 0; idx < 9; idx++) {
+            var x = _boardLeft + (idx % 3) * _cellSize;
+            var y = _boardTop + (idx / 3) * _cellSize;
+            Gfx.tile(dc, x + 2, y + 2, _cellSize - 4, _cellSize - 4, 0x555555, 0xAAAAAA, 0x000000);
+            var cx = x + _cellSize / 2;
+            var cy = y + _cellSize / 2;
+            var a = _cellSize / 4;
+            dc.setPenWidth(_cellSize / 9 + 1);
+            if (_cells[idx] == PLAYER) {
+                dc.setColor(0x55FFFF, Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(cx - a, cy - a, cx + a, cy + a);
+                dc.drawLine(cx - a, cy + a, cx + a, cy - a);
+            } else if (_cells[idx] == AI) {
+                dc.setColor(0xFF5555, Graphics.COLOR_TRANSPARENT);
+                dc.drawCircle(cx, cy, a);
+            }
+            dc.setPenWidth(1);
+        }
+
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
+        dc.drawRoundedRectangle(_boardLeft + (_cursor % 3) * _cellSize + 2, _boardTop + (_cursor / 3) * _cellSize + 2, _cellSize - 4, _cellSize - 4, _cellSize / 8);
+        dc.setPenWidth(1);
+        Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, color);
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

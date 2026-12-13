@@ -153,6 +153,32 @@ class DvdView extends WatchUi.View {
         return gapA <= slack || gapB <= slack;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        Gfx.stars(dc);
+
+        var flashing = _flash > 0;
+        dc.setPenWidth(2);
+        dc.setColor(flashing && (_flash / 4) % 2 == 0 ? Graphics.COLOR_WHITE : Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_minX.toNumber(), _minY.toNumber(), (_maxX - _minX).toNumber(), (_maxY - _minY).toNumber());
+
+        Gfx.tile(dc, _x.toNumber(), _y.toNumber(), _logoW.toNumber(), _logoH.toNumber(), COLORS[_colorIndex] as Number, 0xFFFFFF, 0x555555);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawText((_x + _logoW / 2).toNumber(), (_y + _logoH / 2).toNumber(), Graphics.FONT_XTINY, "DVD",
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var title = flashing ? "CORNER!" : "Corners " + _corners + "  Best " + _best;
+        Gfx.plate(dc, _width / 2, (_minY / 2).toNumber(), Graphics.FONT_XTINY, title, flashing ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE);
+        if (_paused) {
+            dc.drawText(_width / 2, ((_minY + _maxY) / 2).toNumber(), Graphics.FONT_SMALL, "Paused",
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();

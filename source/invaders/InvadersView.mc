@@ -376,6 +376,100 @@ class InvadersView extends WatchUi.View {
         _bombY = keptBY;
     }
 
+    (:richGfx)
+    function onUpdate(dc as Dc) as Void {
+        Gfx.bg(dc, Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        Gfx.stars(dc);
+
+        // HUD
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var hud = "Scr:" + _score.toString() + " L:" + _lives.toString() + " W:" + _wave.toString() + " Bst:" + _highScore.toString();
+        Gfx.plate(dc, _width / 2, _height * 7 / 10, Graphics.FONT_XTINY, hud, Graphics.COLOR_LT_GRAY);
+
+        // Draw Invaders
+        var r = 0;
+        while (r < ROWS) {
+            var c = 0;
+            while (c < COLS) {
+                if (_aliensAlive[r][c]) {
+                    var ax = (_alienGridX + c * (ALIEN_W + ALIEN_GAP_X)).toNumber();
+                    var ay = (_alienGridY + r * (ALIEN_H + ALIEN_GAP_Y)).toNumber();
+
+                    if (r == 0) {
+                        // Top row: Yellow squid
+                        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_YELLOW);
+                        dc.fillRectangle(ax + 2, ay, ALIEN_W - 4, ALIEN_H);
+                        dc.fillCircle(ax + ALIEN_W / 2, ay + 2, ALIEN_W / 3);
+                    } else if (r == 1) {
+                        // Middle row: Cyan/Blue crab
+                        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLUE);
+                        dc.fillRoundedRectangle(ax, ay + 1, ALIEN_W, ALIEN_H - 2, 2);
+                        dc.fillRectangle(_alienAnimFrame ? ax : ax + 2, ay + ALIEN_H - 2, 2, 2);
+                        dc.fillRectangle(_alienAnimFrame ? ax + ALIEN_W - 2 : ax + ALIEN_W - 4, ay + ALIEN_H - 2, 2, 2);
+                    } else {
+                        // Bottom row: Green octopus
+                        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
+                        dc.fillRoundedRectangle(ax + 1, ay, ALIEN_W - 2, ALIEN_H, 3);
+                    }
+                    // Eyes
+                    var feet = _alienAnimFrame ? 0 : 3;
+                    dc.drawLine(ax + 3, ay, ax + feet, ay - 3);
+                    dc.drawLine(ax + ALIEN_W - 3, ay, ax + ALIEN_W - feet, ay - 3);
+                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+                    dc.fillCircle(ax + 3, ay + 3, 1);
+                    dc.fillCircle(ax + ALIEN_W - 3, ay + 3, 1);
+                }
+                c++;
+            }
+            r++;
+        }
+
+        // Draw Bunkers
+        var bi = 0;
+        while (bi < _bunkerX.size()) {
+            var hp = _bunkerHealth[bi];
+            if (hp > 0) {
+                var bx = _bunkerX[bi];
+                var color = (hp >= 3) ? Graphics.COLOR_DK_GREEN : ((hp == 2) ? Graphics.COLOR_ORANGE : Graphics.COLOR_RED);
+                dc.setColor(color, color);
+                Gfx.tile(dc, bx - 8, _bunkerY, 16, 7, color, color, 0x555555);
+            }
+            bi++;
+        }
+
+        // Draw Player Bullet
+        if (_bulletActive) {
+            dc.setColor(0x00AAFF, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(_bulletX.toNumber() - 2, _bulletY.toNumber(), 4, 9);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(_bulletX.toNumber() - 1, _bulletY.toNumber(), 2, 5);
+        }
+
+        // Draw Alien Bombs
+        dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_RED);
+        var i = 0;
+        while (i < _bombX.size()) {
+            dc.fillRectangle(_bombX[i].toNumber() - 1, _bombY[i].toNumber(), 2, 4);
+            i++;
+        }
+
+        // Draw Cannon
+        var cx = _cannonX.toNumber();
+        var cy = _cannonY.toNumber();
+        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_GREEN);
+        Gfx.tile(dc, cx, cy + 3, CANNON_W, CANNON_H - 3, 0x00FF00, 0xAAFFAA, 0x005500);
+        dc.setColor(0x00FF00, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(cx + CANNON_W / 2 - 1, cy, 3, 4);
+
+        // Game Over overlay
+        if (_gameOver) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+        }
+    }
+
+    // Original flat drawing for the low-memory watches.
+    (:plainGfx)
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
