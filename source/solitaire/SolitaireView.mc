@@ -35,7 +35,7 @@ class SolitaireView extends WatchUi.View {
         _height = dc.getHeight();
         var round = BoardMetrics.isRoundScreen();
         _cardW = (round ? _width * 77 / 100 : _width - 4) / 7;
-        _cardH = _cardW * 4 / 3;
+        _cardH = _cardW * 3 / 2;
         _left = (_width - _cardW * 7) / 2;
         _topY = _height * (round ? 15 : 9) / 100;
         _colY = _topY + _cardH + 4;
@@ -184,24 +184,50 @@ class SolitaireView extends WatchUi.View {
 
     private function frame(dc as Dc, pile as Number, x as Number, y as Number, h as Number) as Void {
         if (pile == _picked || pile == _cursor) {
+            var r = _cardW / 8 + 1;
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.setPenWidth(5);
+            dc.drawRoundedRectangle(x, y, _cardW - 1, h, r);
             dc.setColor(pile == _cursor ? Graphics.COLOR_YELLOW : Graphics.COLOR_PINK, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(3);
-            dc.drawRoundedRectangle(x, y, _cardW - 1, h, 3);
+            dc.drawRoundedRectangle(x, y, _cardW - 1, h, r);
+            dc.setPenWidth(1);
+        }
+    }
+
+    // Felt lit from the middle; round screens also get a wooden rim.
+    private function drawTable(dc as Dc) as Void {
+        dc.setColor(0x005500, 0x005500);
+        dc.clear();
+        dc.setColor(0x08602A, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_width / 2, _height / 2, _width * 2 / 5);
+        dc.setColor(0x107034, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_width / 2, _height / 2, _width / 4);
+        if (BoardMetrics.isRoundScreen()) {
+            var rim = _width / 40 + 1;
+            dc.setPenWidth(rim);
+            dc.setColor(0x552200, Graphics.COLOR_TRANSPARENT);
+            dc.drawCircle(_width / 2, _height / 2, _width / 2 - rim / 2);
+            dc.setPenWidth(2);
+            dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+            dc.drawCircle(_width / 2, _height / 2, _width / 2 - rim);
             dc.setPenWidth(1);
         }
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_DK_GREEN, Graphics.COLOR_DK_GREEN);
-        dc.clear();
+        if (dc has :setAntiAlias) {
+            dc.setAntiAlias(true);
+        }
+        drawTable(dc);
         var w = _cardW - 1;
 
         for (var p = 0; p < 6; p++) {
             var x = _left + (p < 2 ? p : p + 1) * _cardW;
             var n = _piles[p].size();
             if (n == 0) {
-                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-                dc.drawRoundedRectangle(x, _topY, w, _cardH, 3);
+                dc.setColor(0x55AA55, Graphics.COLOR_TRANSPARENT);
+                dc.drawRoundedRectangle(x, _topY, w, _cardH, w / 8 + 1);
                 if (p >= 2) {
                     Cards.drawSuit(dc, x + w / 2, _topY + _cardH / 2, w / 4, p - 2);
                 }

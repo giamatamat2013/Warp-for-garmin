@@ -28,24 +28,68 @@ module Cards {
         return deck;
     }
 
+    // Navy back with a gold frame and a nested diamond.
     function drawBack(dc as Graphics.Dc, x as Number, y as Number, w as Number, h as Number) as Void {
-        dc.setColor(Graphics.COLOR_DK_BLUE, Graphics.COLOR_DK_BLUE);
-        dc.fillRoundedRectangle(x, y, w, h, 3);
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawRoundedRectangle(x, y, w, h, 3);
+        var r = w / 8 + 1;
+        drawBase(dc, x, y, w, h, r, 0x0000AA);
+        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(x + 2, y + 2, w - 4, h - 4, r);
+        var cx = x + w / 2;
+        var cy = y + h / 2;
+        drawSuit(dc, cx, cy, w / 3, 2);
+        dc.setColor(0x0000AA, Graphics.COLOR_TRANSPARENT);
+        drawSuit(dc, cx, cy, w / 5, 2);
+        dc.setColor(0x55AAFF, Graphics.COLOR_TRANSPARENT);
+        drawSuit(dc, cx, cy, w / 11 + 1, 2);
     }
 
     // Rank and suit sit in the top strip so they stay readable in a stacked column.
     function draw(dc as Graphics.Dc, x as Number, y as Number, w as Number, h as Number, card as Number) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+        var rank = card % 13;
+        var suit = card / 13;
+        var color = isRed(card) ? 0xAA0000 : 0x000000;
+        drawBase(dc, x, y, w, h, w / 8 + 1, 0xFFFFFF);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x + 2, y - 2, Graphics.FONT_XTINY, RANKS[rank], Graphics.TEXT_JUSTIFY_LEFT);
+        var s = (rank == 9 ? w / 10 : w / 7) + 1;
+        drawSuit(dc, x + w - s - 2, y + s + 3, s, suit);
+        if (rank >= 10) {
+            drawCourt(dc, x + 2, y + h / 2, w - 4, h / 2 - 2, rank, color);
+        } else {
+            drawSuit(dc, x + w / 2, y + h * 2 / 3, rank == 0 ? w * 3 / 10 : w / 4, suit);
+        }
+    }
+
+    // Card body with a dark edge above and left, which separates stacked cards.
+    function drawBase(dc as Graphics.Dc, x as Number, y as Number, w as Number, h as Number, r as Number, color as Number) as Void {
+        dc.setColor(0x000000, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x - 1, y - 1, w + 1, h + 1, r);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x, y, w, h, r);
+    }
+
+    // Court cards: a colored panel with a gold crown. The queen's has jewels, the
+    // king's is also taller.
+    function drawCourt(dc as Graphics.Dc, x as Number, y as Number, w as Number, h as Number, rank as Number, color as Number) as Void {
+        dc.setColor(color == 0x000000 ? 0x0000AA : color, Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(x, y, w, h, 3);
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawRoundedRectangle(x, y, w, h, 3);
-        dc.setColor(isRed(card) ? Graphics.COLOR_RED : Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x + 2, y - 2, Graphics.FONT_XTINY, RANKS[card % 13], Graphics.TEXT_JUSTIFY_LEFT);
-        var s = w / 7 + 1;
-        drawSuit(dc, x + w - s - 2, y + s + 3, s, card / 13);
-        drawSuit(dc, x + w / 2, y + h * 2 / 3, w / 4, card / 13);
+        var left = x + w / 6;
+        var right = x + w - w / 6;
+        var mid = x + w / 2;
+        var base = y + h * 3 / 4;
+        var tip = y + (rank == 12 ? h / 8 : h / 4);
+        var dip = y + h / 2;
+        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[left, base], [left, tip], [(left + mid) / 2, dip], [mid, tip],
+            [(mid + right) / 2, dip], [right, tip], [right, base]]);
+        dc.fillRectangle(left, base + 2, right - left + 1, h / 10 + 1);
+        if (rank > 10) {
+            var jewel = w / 14 + 1;
+            dc.setColor(0xFFFF55, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(left, tip, jewel);
+            dc.fillCircle(mid, tip, jewel);
+            dc.fillCircle(right, tip, jewel);
+        }
     }
 
     // Suit symbol centered at cx,cy, roughly 2*s wide, in the current color.
