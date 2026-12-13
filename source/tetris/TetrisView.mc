@@ -42,10 +42,15 @@ class TetrisView extends WatchUi.View {
     function initialize() {
         View.initialize();
         _board = [];
+        // face, highlight, shadow per piece type (all on the 64-color MIP palette)
         _colors = [
-            Graphics.COLOR_BLUE, Graphics.COLOR_YELLOW, Graphics.COLOR_PURPLE,
-            Graphics.COLOR_GREEN, Graphics.COLOR_RED, Graphics.COLOR_DK_BLUE,
-            Graphics.COLOR_ORANGE
+            0x00AAFF, 0x55FFFF, 0x0055AA,
+            0xFFFF00, 0xFFFFAA, 0xAAAA00,
+            0xAA00FF, 0xFF55FF, 0x5500AA,
+            0x00AA00, 0x55FF55, 0x005500,
+            0xFF0000, 0xFF5555, 0xAA0000,
+            0x0000FF, 0x5555FF, 0x0000AA,
+            0xFF5500, 0xFFAA00, 0xAA0000
         ];
         _highScore = HighScores.get(HIGH_SCORE_KEY);
         _nextPieceType = (Math.rand() % 7).abs();
@@ -358,44 +363,105 @@ class TetrisView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score:" + _score.toString() + " Best:" + _highScore.toString();
-        dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        var boardW = _cellSize * _cols;
+        var boardH = _cellSize * _rows;
+        var right = _boardLeft + boardW;
+        var bottom = _boardTop + boardH;
 
-        // Locked board
-        var r = 0;
-        while (r < _rows) {
-            var c = 0;
-            while (c < _cols) {
-                var v = _board[r][c];
-                if (v != 0) {
-                    var color = _colors[v - 1];
-                    dc.setColor(color, color);
-                    dc.fillRectangle(_boardLeft + c * _cellSize, _boardTop + r * _cellSize, _cellSize - 1, _cellSize - 1);
-                }
-                c++;
+        // Dotted well with a two-tone frame
+        dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
+        for (var gr = 1; gr < _rows; gr++) {
+            for (var gc = 1; gc < _cols; gc++) {
+                dc.fillRectangle(_boardLeft + gc * _cellSize - 1, _boardTop + gr * _cellSize - 1, 2, 2);
             }
-            r++;
+        }
+        dc.setColor(0x5555AA, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft - 2, _boardTop - 2, boardW + 4, boardH + 4);
+        dc.setColor(0x0000AA, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(_boardLeft - 3, _boardTop - 3, boardW + 6, boardH + 6);
+
+        for (var r = 0; r < _rows; r++) {
+            for (var c = 0; c < _cols; c++) {
+                if (_board[r][c] != 0) {
+                    drawBlock(dc, _boardLeft + c * _cellSize, _boardTop + r * _cellSize, _cellSize - 1, _board[r][c] - 1);
+                }
+            }
         }
 
-        // Falling piece
         if (!_gameOver) {
             var cells = getPieceCells(_pieceType, _pieceRotation);
-            var color = _colors[_pieceType];
-            dc.setColor(color, color);
-            var i = 0;
-            while (i < cells.size()) {
-                var pr = _pieceRow + cells[i][0];
-                var pc = _pieceCol + cells[i][1];
-                if (pr >= 0) {
-                    dc.fillRectangle(_boardLeft + pc * _cellSize, _boardTop + pr * _cellSize, _cellSize - 1, _cellSize - 1);
+            var ghostRow = _pieceRow;
+            while (canPlace(_pieceType, _pieceRotation, ghostRow + 1, _pieceCol)) {
+                ghostRow++;
+            }
+            dc.setColor(_colors[_pieceType * 3], Graphics.COLOR_TRANSPARENT);
+            for (var i = 0; i < cells.size(); i++) {
+                var gy = ghostRow + cells[i][0];
+                if (gy >= 0) {
+                    dc.drawRectangle(_boardLeft + (_pieceCol + cells[i][1]) * _cellSize + 1, _boardTop + gy * _cellSize + 1, _cellSize - 3, _cellSize - 3);
                 }
-                i++;
+            }
+            for (var i = 0; i < cells.size(); i++) {
+                var pr = _pieceRow + cells[i][0];
+                if (pr >= 0) {
+                    drawBlock(dc, _boardLeft + (_pieceCol + cells[i][1]) * _cellSize, _boardTop + pr * _cellSize, _cellSize - 1, _pieceType);
+                }
             }
         }
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(_boardLeft, _boardTop, _cellSize * _cols, _cellSize * _rows);
+        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(0xFFFF00, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_width / 2, _boardTop / 2, Graphics.FONT_XTINY, _score.toString(), center);
+        if (_height - bottom >= 18) {
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_width / 2, (bottom + _height) / 2, Graphics.FONT_XTINY, "BEST " + _highScore.toString(), center);
+        }
+
+        drawNext(dc, right);
+
+        if (_gameOver) {
+            var line = dc.getFontHeight(Graphics.FONT_XTINY);
+            var top = _height / 2 - line * 3 / 2 - 4;
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.fillRoundedRectangle(_boardLeft + 2, top, boardW - 4, line * 3 + 8, 8);
+            dc.setColor(0xFF5555, Graphics.COLOR_TRANSPARENT);
+            dc.drawRoundedRectangle(_boardLeft + 2, top, boardW - 4, line * 3 + 8, 8);
+            dc.drawText(_width / 2, _height / 2 - line, Graphics.FONT_XTINY, "GAME OVER", center);
+            dc.setColor(0xFFFF00, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_width / 2, _height / 2, Graphics.FONT_XTINY, _score.toString(), center);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_width / 2, _height / 2 + line, Graphics.FONT_XTINY, "BEST " + _highScore.toString(), center);
+        }
+    }
+
+    // Beveled tile: highlight on the top/left, shadow on the bottom/right.
+    private function drawBlock(dc as Dc, x as Number, y as Number, size as Number, type as Number) as Void {
+        var b = size / 7 + 1;
+        dc.setColor(_colors[type * 3 + 1], Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x, y, size, size);
+        dc.setColor(_colors[type * 3 + 2], Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x + b, y + b, size - b, size - b);
+        dc.setColor(_colors[type * 3], Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x + b, y + b, size - 2 * b, size - 2 * b);
+    }
+
+    // Upcoming piece, beside the board when the side margin has room for it.
+    private function drawNext(dc as Dc, right as Number) as Void {
+        var margin = _width - right;
+        var mini = (margin - 10) / 4;
+        if (mini > _cellSize * 2 / 3) {
+            mini = _cellSize * 2 / 3;
+        }
+        if (_gameOver || mini < 4) {
+            return;
+        }
+        var cells = getPieceCells(_nextPieceType, 0);
+        var wide = _nextPieceType == 0 ? 4 : (_nextPieceType == 1 ? 2 : 3);
+        var x = right + 3 + (margin - 6 - wide * mini) / 2;
+        var y = _height / 2 - (_nextPieceType == 0 ? mini * 3 / 2 : mini);
+        for (var i = 0; i < cells.size(); i++) {
+            drawBlock(dc, x + cells[i][1] * mini, y + cells[i][0] * mini, mini - 1, _nextPieceType);
+        }
     }
 
 }
