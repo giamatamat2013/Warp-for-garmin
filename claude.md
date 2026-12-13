@@ -78,7 +78,7 @@ Store page: https://apps.garmin.com/apps/94f228ea-ffbc-4b1c-8e92-7d6d8568280b. R
 4. **GitHub release** with the same version tag (every store version from v12.2 has one). Notes say what's new since the previous version. Attach only the per-device `.prg` files, zipped:
    extract the `.iq` into an empty folder with `C:/Windows/System32/tar.exe -xf`, run `python tools/pack_sideload.py <folder> Warp-vX.Y-sideload.zip`, then `gh release create vX.Y <zip>`.
    Never attach the `.iq`, the developer key or `debug.xml`, so nobody can upload the app to the store as their own.
-5. **Upload to the store** in Chrome (the user's logged-in developer account): upload the new version, set the version number, What's New and the description, then "Upload and publish". The `.iq` is over the browser tool's 10MB upload limit, so ask the user to choose the file. The public page can take minutes to hours to show the new version; that is normal.
+5. **Upload to the store** in Chrome (the user's logged-in developer account): upload the new version, set the version number with the `v` prefix (e.g. `v13.1`, not `13.1`), What's New and the description, then "Upload and publish". The `.iq` is over the browser tool's 10MB upload limit, so ask the user to choose the file. The public page can take minutes to hours to show the new version; that is normal.
 6. **Answer the reviews** (below), then close the finished GitHub issues.
 
 ## Review replies
