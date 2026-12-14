@@ -193,60 +193,212 @@ class RacingView extends WatchUi.View {
         _botPassed = keptPassed;
     }
 
-    private var _scroll as Number = 0;
+    private var _phase as Float = 0.0;
+    private var _px as Number = 1;
+
+    // Pixel style: everything snaps to a coarse grid, like 8-bit racers.
+    (:richGfx)
+    function setPixel(on as Boolean) as Void {
+        _px = on ? (_width / 80 > 3 ? _width / 80 : 3) : 1;
+        WatchUi.requestUpdate();
+    }
 
     (:richGfx)
-    private function drawCar(dc as Dc, x as Numeric, y as Numeric, color as Number, light as Number, dark as Number) as Void {
-        if (color == 0x00AAFF && Xmas.draw(dc, :sleigh, x, y, CAR_WIDTH, CAR_HEIGHT)) {
-            return;
+    private function snap(v as Numeric) as Number {
+        return (v / _px).toNumber() * _px;
+    }
+
+    (:richGfx)
+    private function rect(dc as Dc, x as Numeric, y as Numeric, w as Numeric, h as Numeric) as Void {
+        var x0 = snap(x);
+        var y0 = snap(y);
+        var x1 = snap(x + w);
+        var y1 = snap(y + h);
+        dc.fillRectangle(x0, y0, x1 > x0 ? x1 - x0 : _px, y1 > y0 ? y1 - y0 : _px);
+    }
+
+    // Perspective: game depth u (0 = horizon, 1 = player line) to screen y.
+    (:richGfx)
+    private function depthY(u as Float) as Float {
+        var hz = _height * 0.38;
+        return hz + (_height * 0.86 - hz) * u * u;
+    }
+
+    (:richGfx)
+    private function box(dc as Dc, x as Float, y as Float, w as Float, h as Float, f as Array<Float>, color as Number) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        rect(dc, x + w * f[0], y + h * f[1], w * f[2] + 1, h * f[3] + 1);
+    }
+
+    // Rear view of a car, centred on cx with its bottom on by, scaled by s.
+    (:richGfx)
+    private function drawCar(dc as Dc, cx as Float, by as Float, s as Float, body as Number, light as Number, dark as Number, player as Boolean) as Void {
+        var w = _width * 0.24 * s;
+        var h = w * 0.72;
+        var x = cx - w / 2;
+        var y = by - h;
+        box(dc, x, y, w, h, [0.04, 0.80, 0.22, 0.20], 0x111111);
+        box(dc, x, y, w, h, [0.74, 0.80, 0.22, 0.20], 0x111111);
+        box(dc, x, y, w, h, [0.14, 0.0, 0.72, 0.34], dark);
+        box(dc, x, y, w, h, [0.18, 0.04, 0.64, 0.26], light);
+        box(dc, x, y, w, h, [0.22, 0.10, 0.56, 0.14], 0xFF8888);
+        box(dc, x, y, w, h, [0.0, 0.30, 1.0, 0.52], dark);
+        box(dc, x, y, w, h, [0.02, 0.33, 0.96, 0.44], body);
+        box(dc, x, y, w, h, [0.06, 0.40, 0.18, 0.16], 0xFFDD33);
+        box(dc, x, y, w, h, [0.76, 0.40, 0.18, 0.16], 0xFFDD33);
+        box(dc, x, y, w, h, [0.10, 0.44, 0.10, 0.08], 0xFF2200);
+        box(dc, x, y, w, h, [0.80, 0.44, 0.10, 0.08], 0xFF2200);
+        if (player) {
+            box(dc, x, y, w, h, [0.47, 0.34, 0.06, 0.36], Graphics.COLOR_WHITE);
+            box(dc, x, y, w, h, [0.38, 0.47, 0.24, 0.08], Graphics.COLOR_WHITE);
         }
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(x - 2, y + CAR_HEIGHT / 8, CAR_WIDTH + 4, CAR_HEIGHT / 4);
-        dc.fillRectangle(x - 2, y + CAR_HEIGHT * 5 / 8, CAR_WIDTH + 4, CAR_HEIGHT / 4);
-        Gfx.tile(dc, x, y, CAR_WIDTH, CAR_HEIGHT, color, light, dark);
-        dc.setColor(0xAAFFFF, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(x + CAR_WIDTH / 5, y + CAR_HEIGHT / 4, CAR_WIDTH * 3 / 5, CAR_HEIGHT / 5);
-        Xmas.draw(dc, :gift, x + CAR_WIDTH / 4, y + CAR_HEIGHT / 2, CAR_WIDTH / 2, CAR_HEIGHT * 2 / 5);
+    }
+
+    // White pixel-style text with a dark outline, as on the reference HUD.
+    (:richGfx)
+    private function hudText(dc as Dc, x as Float, y as Float, font as Graphics.FontType, text as String, just as Number) as Void {
+        dc.setColor(0x222244, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x - 1, y, font, text, just);
+        dc.drawText(x + 1, y, font, text, just);
+        dc.drawText(x, y - 1, font, text, just);
+        dc.drawText(x, y + 2, font, text, just);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, text, just);
+    }
+
+    // Road as scanline rows of _px height (pixel style only).
+    (:richGfx)
+    private function drawPixelRoad(dc as Dc, cx as Float, hz as Float, roadHalf as Float) as Void {
+        var depth = _height * 0.86 - hz;
+        for (var y = snap(hz); y < _height; y += _px) {
+            var u = Math.sqrt((y + _px / 2.0 - hz) / depth);
+            var t = u * 8.0 - _phase + 2.0;
+            var odd = t.toNumber() % 2 == 1;
+            var w = roadHalf * u;
+            dc.setColor(odd ? 0x3FA544 : 0x4CB650, Graphics.COLOR_TRANSPARENT);
+            rect(dc, 0, y, _width, _px);
+            dc.setColor(odd ? 0xE8333A : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            rect(dc, cx - w * 1.08 - 1, y, w * 2.16 + 2, _px);
+            dc.setColor(0x5A5A62, Graphics.COLOR_TRANSPARENT);
+            rect(dc, cx - w, y, w * 2, _px);
+            if (odd && t - t.toNumber() > 0.5) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                for (var lane = 1; lane < _lanes; lane++) {
+                    var f = (lane * 2.0 / _lanes - 1.0) * 0.62;
+                    rect(dc, cx + f * w - w * 0.025, y, w * 0.05, _px);
+                }
+            }
+        }
     }
 
     (:richGfx)
     function onUpdate(dc as Dc) as Void {
-        Gfx.bg(dc, Xmas.color(0x005500, 0x5555AA), Xmas.color(0x00AA00, 0xAAAAFF));
+        var cx = _width / 2.0;
+        var hz = _height * 0.38;
+        var len = _roadBottom - _roadTop;
+        var roadHalf = _width * 0.42;
+        var laneHalf = _laneWidth * _lanes / 2.0;
 
-        var roadWidth = _laneWidth * _lanes;
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_DK_GRAY);
-        dc.fillRectangle(_roadLeft, _roadTop, roadWidth, _roadBottom - _roadTop);
-
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(_roadLeft - 3, _roadTop, 3, _roadBottom - _roadTop);
-        dc.fillRectangle(_roadLeft + roadWidth, _roadTop, 3, _roadBottom - _roadTop);
-        // Dashes scroll while the race is on.
-        if (!_gameOver) {
-            _scroll = (_scroll + 7) % 24;
+        // Sky bands, sun and skyline.
+        var skies = [0x4A8FE7, 0x5C9DEB, 0x74B0F0, 0x9CCDF6];
+        for (var b = 0; b < 4; b++) {
+            dc.setColor(skies[b], skies[b]);
+            rect(dc, 0, hz * b / 4, _width, hz / 4 + 1);
         }
-        var lane;
-        for (lane = 1; lane < _lanes; lane++) {
-            var x = (_roadLeft + _laneWidth * lane).toNumber();
-            for (var y = _roadTop.toNumber() + _scroll; y < _roadBottom; y += 24) {
-                dc.fillRectangle(x - 1, y, 2, 12);
+        dc.setColor(0xFFEE99, Graphics.COLOR_TRANSPARENT);
+        var sr = _width * 0.065;
+        if (_px > 1) {
+            for (var dy = -sr; dy < sr; dy += _px) {
+                var hw = Math.sqrt(sr * sr - dy * dy);
+                rect(dc, _width * 0.74 - hw, _height * 0.19 + dy, hw * 2, _px);
+            }
+        } else {
+            dc.fillCircle(_width * 0.74, _height * 0.19, sr);
+        }
+        dc.setColor(0x5A78C0, Graphics.COLOR_TRANSPARENT);
+        var tall = [6, 9, 7, 12, 8, 14, 10, 7, 11, 13, 9, 6, 10, 8];
+        var bw = _width / 14.0;
+        for (var b = 0; b < 14; b++) {
+            var th = _height * tall[b] / 70.0;
+            rect(dc, b * bw, hz - th, bw + 1, th);
+        }
+
+        // Ground and road in stripes that scroll toward the player.
+        if (!_gameOver) {
+            _phase += _speed / len * 8.0;
+            if (_phase >= 2.0) {
+                _phase -= 2.0;
+            }
+        }
+        if (_px > 1) {
+            drawPixelRoad(dc, cx, hz, roadHalf);
+        }
+        for (var k = -2; k < 14 && _px == 1; k++) {
+            var u0 = (k + _phase) / 8.0;
+            var u1 = u0 + 0.125;
+            if (u1 <= 0.0) {
+                continue;
+            }
+            if (u0 < 0.0) {
+                u0 = 0.0;
+            }
+            var y0 = depthY(u0);
+            var y1 = depthY(u1) + 1;
+            if (y0 > _height) {
+                break;
+            }
+            var odd = (k + 2) % 2 == 1;
+            dc.setColor(odd ? 0x3FA544 : 0x4CB650, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(0, y0, _width, y1 - y0);
+            var w0 = roadHalf * u0;
+            var w1 = roadHalf * u1;
+            var k0 = w0 * 1.08 + 1;
+            var k1 = w1 * 1.08 + 1;
+            dc.setColor(odd ? 0xE8333A : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon([[cx - k0, y0], [cx + k0, y0], [cx + k1, y1], [cx - k1, y1]]);
+            dc.setColor(0x5A5A62, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon([[cx - w0, y0], [cx + w0, y0], [cx + w1, y1], [cx - w1, y1]]);
+            if (odd) {
+                // Short dashes: the near half of every other stripe.
+                var ym = depthY(u0 + 0.06);
+                var wm = roadHalf * (u0 + 0.06);
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                for (var lane = 1; lane < _lanes; lane++) {
+                    var f = (lane * 2.0 / _lanes - 1.0) * 0.62;
+                    var d0 = wm * 0.025 + 0.5;
+                    var d1 = w1 * 0.025 + 0.5;
+                    dc.fillPolygon([[cx + f * wm - d0, ym], [cx + f * wm + d0, ym], [cx + f * w1 + d1, y1], [cx + f * w1 - d1, y1]]);
+                }
             }
         }
 
+        // Bot cars, far ones first; the player sits on depth 1.
+        var bodies = [0x993333, 0xF0A020, 0xEEEEEE];
+        var lights = [0xBB4444, 0xFFCC55, 0xFFFFFF];
+        var darks = [0x331111, 0x885511, 0x333333];
         var i = 0;
         while (i < _botY.size()) {
-            var bx = laneCenterX(_botLane[i]);
-            drawCar(dc, bx - CAR_WIDTH / 2.0, _botY[i], 0xFF0000, 0xFF5555, 0xAA0000);
+            var u = (_botY[i] + CAR_HEIGHT - _roadTop) / len;
+            if (u > 0.02) {
+                var rel = (laneCenterX(_botLane[i]) - cx) / laneHalf * 0.62;
+                var c = (_botLane[i] + i) % 3;
+                drawCar(dc, cx + rel * roadHalf * u, depthY(u), u, bodies[c], lights[c], darks[c], false);
+            }
             i++;
         }
+        var pu = (_playerY + CAR_HEIGHT - _roadTop) / len;
+        var prel = (_carX - cx) / laneHalf * 0.62;
+        drawCar(dc, cx + prel * roadHalf * pu, depthY(pu), pu, 0xDD2222, 0xEE4444, 0x551111, true);
 
-        drawCar(dc, _carX - CAR_WIDTH / 2.0, _playerY, 0x00AAFF, 0xAAFFFF, 0x0055AA);
-
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             TextStack.draw(dc, _width / 2, _height / 2, ["Crashed!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
-        } else {
-            Gfx.plate(dc, _width / 2, _height / 14, Graphics.FONT_XTINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
+            return;
         }
+        hudText(dc, cx, _height * 0.03, Graphics.FONT_MEDIUM, _score.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+        hudText(dc, cx, _height * 0.12, Graphics.FONT_XTINY, "BEST " + _highScore, Graphics.TEXT_JUSTIFY_CENTER);
+        hudText(dc, _width * 0.29, _height * 0.23, Graphics.FONT_XTINY, (_speed * 30).toNumber() + " KM/H", Graphics.TEXT_JUSTIFY_CENTER);
+        hudText(dc, _width * 0.73, _height * 0.23, Graphics.FONT_XTINY, "STAGE " + (_score / 10 + 1), Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Original flat drawing for the low-memory watches.

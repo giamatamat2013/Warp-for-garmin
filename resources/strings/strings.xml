@@ -87,6 +87,9 @@
     <string id="board_size_11x11">11x11</string>
     <string id="board_size_13x13">13x13</string>
     <string id="menu_label_lanes">Lanes</string>
+    <string id="menu_label_style">Style</string>
+    <string id="style_normal">Normal</string>
+    <string id="style_pixel">Pixel</string>
     <string id="lanes_2">2 Lanes</string>
     <string id="lanes_3">3 Lanes</string>
     <string id="lanes_4">4 Lanes</string>
