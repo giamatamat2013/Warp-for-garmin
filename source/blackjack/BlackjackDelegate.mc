@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class BlackjackDelegate extends WatchUi.BehaviorDelegate {
+class BlackjackDelegate extends GameInput {
 
     private var _view as BlackjackView;
 
     function initialize(view as BlackjackView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

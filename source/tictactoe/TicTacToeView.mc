@@ -323,6 +323,14 @@ class TicTacToeView extends WatchUi.View {
         dc.drawRoundedRectangle(_boardLeft + (_cursor % 3) * _cellSize + 2, _boardTop + (_cursor / 3) * _cellSize + 2, _cellSize - 4, _cellSize - 4, _cellSize / 8);
         dc.setPenWidth(1);
         Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, color);
+
+        if (_winner == PLAYER) {
+            Card.draw(dc, "You Win!", Card.WIN, null, null);
+        } else if (_winner == AI) {
+            Card.draw(dc, "AI Wins", Card.LOSE, null, null);
+        } else if (_draw) {
+            Card.draw(dc, "Draw", Card.EVEN, null, null);
+        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -372,6 +380,14 @@ class TicTacToeView extends WatchUi.View {
         // Button cursor: a yellow frame around the selected square.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(_boardLeft + (_cursor % 3) * _cellSize + 2, _boardTop + (_cursor / 3) * _cellSize + 2, _cellSize - 4, _cellSize - 4);
+
+        if (_winner == PLAYER) {
+            Card.draw(dc, "You Win!", Card.WIN, null, null);
+        } else if (_winner == AI) {
+            Card.draw(dc, "AI Wins", Card.LOSE, null, null);
+        } else if (_draw) {
+            Card.draw(dc, "Draw", Card.EVEN, null, null);
+        }
     }
 
 }

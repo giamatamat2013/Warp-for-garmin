@@ -259,7 +259,7 @@ class GravityFlipView extends WatchUi.View {
         // HUD / Game Over
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
-            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         } else {
             Gfx.plate(dc, _width / 2, _height / 14, Graphics.FONT_XTINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
         }
@@ -304,7 +304,7 @@ class GravityFlipView extends WatchUi.View {
         // HUD / Game Over
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
-            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         } else {
             dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         }

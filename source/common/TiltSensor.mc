@@ -5,6 +5,7 @@ import Toybox.Lang;
 // includes gravity and the watch is rarely worn perfectly level, so both
 // tilt-controlled games calibrate against the reading captured while the
 // watch was held flat and treat that as "no tilt".
+(:gyroGames :extendedCode)
 module TiltSensor {
 
     // A ~25 degree tilt away from the calibrated baseline reaches full

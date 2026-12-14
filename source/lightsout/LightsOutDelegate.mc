@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extraGames :extendedCode)
-class LightsOutDelegate extends WatchUi.BehaviorDelegate {
+class LightsOutDelegate extends GameInput {
 
     private var _view as LightsOutView;
 
     function initialize(view as LightsOutView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

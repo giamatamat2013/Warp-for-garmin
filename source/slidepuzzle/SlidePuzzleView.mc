@@ -275,13 +275,17 @@ class SlidePuzzleView extends WatchUi.View {
         var best = HighScores.get("slidepuzzle_best" + _n);
         var edge = _boardTop - rim - 2;
         var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.setColor(_solved ? 0x55FF55 : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_width / 2, edge / 2, Graphics.FONT_XTINY, _solved ? "Solved!" : "Moves " + _moves, middle);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_width / 2, edge / 2, Graphics.FONT_XTINY, "Moves " + _moves, middle);
         var footer = (_solved ? _moves + " moves" : (best > 0 ? "Best " + best : (_n * _n - 1) + " Puzzle")).toString();
         Xmas.backing(dc, _width / 2, _height - edge / 2, Graphics.FONT_XTINY, footer);
         dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_width / 2, _height - edge / 2, Graphics.FONT_XTINY,
             footer, middle);
+
+        if (_solved) {
+            Card.draw(dc, "Solved!", Card.WIN, _moves + " moves", null);
+        }
     }
 
 }

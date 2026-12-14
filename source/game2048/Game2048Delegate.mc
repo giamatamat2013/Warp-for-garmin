@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class Game2048Delegate extends WatchUi.BehaviorDelegate {
+class Game2048Delegate extends GameInput {
 
     private var _view as Game2048View;
 
     function initialize(view as Game2048View) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

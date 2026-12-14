@@ -423,17 +423,7 @@ class TetrisView extends WatchUi.View {
         drawNext(dc, right);
 
         if (_gameOver) {
-            var line = dc.getFontHeight(Graphics.FONT_XTINY);
-            var top = _height / 2 - line * 3 / 2 - 4;
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-            dc.fillRoundedRectangle(_boardLeft + 2, top, boardW - 4, line * 3 + 8, 8);
-            dc.setColor(0xFF5555, Graphics.COLOR_TRANSPARENT);
-            dc.drawRoundedRectangle(_boardLeft + 2, top, boardW - 4, line * 3 + 8, 8);
-            dc.drawText(_width / 2, _height / 2 - line, Graphics.FONT_XTINY, "GAME OVER", center);
-            dc.setColor(0xFFFF00, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(_width / 2, _height / 2, Graphics.FONT_XTINY, _score.toString(), center);
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(_width / 2, _height / 2 + line, Graphics.FONT_XTINY, "BEST " + _highScore.toString(), center);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 

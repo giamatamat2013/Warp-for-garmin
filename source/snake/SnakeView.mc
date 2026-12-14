@@ -204,7 +204,7 @@ class SnakeView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
 
-        var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
+        var label = "Score: " + _score.toString() + "  Best:" + _highScore.toString();
         Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
         var boardSize = _cellSize * _gridSize;
@@ -227,6 +227,10 @@ class SnakeView extends WatchUi.View {
         drawFace(dc);
         var head = _body[_body.size() - 1];
         Xmas.draw(dc, :hat, _boardLeft + head[1] * _cellSize, _boardTop + head[0] * _cellSize - _cellSize / 2, _cellSize, _cellSize * 3 / 4);
+
+        if (_gameOver) {
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
+        }
     }
 
     // A round red apple with a small stem and leaf, instead of a plain square.
@@ -292,7 +296,7 @@ class SnakeView extends WatchUi.View {
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
+        var label = "Score: " + _score.toString() + "  Best:" + _highScore.toString();
         dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
 
         var boardSize = _cellSize * _gridSize;
@@ -310,6 +314,10 @@ class SnakeView extends WatchUi.View {
         }
 
         drawFace(dc);
+
+        if (_gameOver) {
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
+        }
     }
 
 }

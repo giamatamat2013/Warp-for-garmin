@@ -973,5 +973,9 @@ class ChessView extends WatchUi.View {
             dc.drawRectangle(_boardLeft + (_cursor % SIZE) * _cellSize + 1, _boardTop + (_cursor / SIZE) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
             dc.setPenWidth(1);
         }
+
+        if (_gameOver) {
+            Card.draw(dc, _winnerText, _winnerText.find("You") != null ? Card.WIN : (_winnerText.find("Draw") != null ? Card.EVEN : Card.LOSE), null, null);
+        }
     }
 }

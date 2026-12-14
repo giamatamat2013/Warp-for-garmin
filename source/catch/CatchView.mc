@@ -214,9 +214,7 @@ class CatchView extends WatchUi.View {
         Gfx.plate(dc, _width / 2, _height / 10, Graphics.FONT_XTINY, hud, Graphics.COLOR_WHITE);
 
         if (_gameOver) {
-            TextStack.draw(dc, _width / 2, _height / 2,
-                ["Game Over", "Score " + _score.toString() + "  Best " + _highScore.toString(), "Tap or Enter to play again"],
-                [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 
@@ -252,9 +250,7 @@ class CatchView extends WatchUi.View {
         dc.drawText(_width / 2, _height / 16, Graphics.FONT_XTINY, hud, Graphics.TEXT_JUSTIFY_CENTER);
 
         if (_gameOver) {
-            TextStack.draw(dc, _width / 2, _height / 2,
-                ["Game Over", "Score " + _score.toString() + "  Best " + _highScore.toString(), "Tap or Enter to play again"],
-                [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 

@@ -3,12 +3,12 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 (:heavyGames :extendedCode)
-class BowlingDelegate extends WatchUi.BehaviorDelegate {
+class BowlingDelegate extends GameInput {
 
     private var _view as BowlingView;
 
     function initialize(view as BowlingView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

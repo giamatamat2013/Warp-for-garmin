@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class CheckersDelegate extends WatchUi.BehaviorDelegate {
+class CheckersDelegate extends GameInput {
 
     private var _view as CheckersView;
 
     function initialize(view as CheckersView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

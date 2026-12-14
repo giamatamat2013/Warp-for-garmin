@@ -600,5 +600,9 @@ class CheckersView extends WatchUi.View {
         // Button cursor: a yellow frame around the selected square.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(_boardLeft + (_cursor % SIZE) * _cellSize + 1, _boardTop + (_cursor / SIZE) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
+
+        if (_gameOver) {
+            Card.draw(dc, _winnerText, _winnerText.equals("You Win!") ? Card.WIN : Card.LOSE, null, null);
+        }
     }
 }

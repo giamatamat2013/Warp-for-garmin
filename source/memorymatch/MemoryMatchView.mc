@@ -205,9 +205,7 @@ class MemoryMatchView extends WatchUi.View {
         Gfx.bg(dc, Graphics.COLOR_BLACK, 0x005555);
 
         var label = "Moves: " + _moves.toString();
-        if (_won) {
-            label = "Solved in " + _moves.toString() + " moves!";
-        } else if (_best != null) {
+        if (_best != null) {
             label += "  Best:" + (_best as Number).toString();
         }
         Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
@@ -240,6 +238,10 @@ class MemoryMatchView extends WatchUi.View {
         // Button cursor: a yellow frame around the selected card.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(_boardLeft + (_cursor % COLS) * _cellSize + 1, _boardTop + (_cursor / COLS) * _cellSize + 1, _cellSize - 2, _cellSize - 2, 4);
+
+        if (_won) {
+            Card.draw(dc, "Solved!", Card.WIN, _moves + " moves", null);
+        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -250,9 +252,7 @@ class MemoryMatchView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var label = "Moves: " + _moves.toString();
-        if (_won) {
-            label = "Solved in " + _moves.toString() + " moves!";
-        } else if (_best != null) {
+        if (_best != null) {
             label += "  Best:" + (_best as Number).toString();
         }
         dc.drawText(_width / 2, 2, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
@@ -284,6 +284,10 @@ class MemoryMatchView extends WatchUi.View {
         // Button cursor: a yellow frame around the selected card.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(_boardLeft + (_cursor % COLS) * _cellSize + 1, _boardTop + (_cursor / COLS) * _cellSize + 1, _cellSize - 2, _cellSize - 2, 4);
+
+        if (_won) {
+            Card.draw(dc, "Solved!", Card.WIN, _moves + " moves", null);
+        }
     }
 
 }

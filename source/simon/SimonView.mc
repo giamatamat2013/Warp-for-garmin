@@ -214,7 +214,7 @@ class SimonView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var roundNum = _sequence.size() - 1;
-        var label = (_state == STATE_GAME_OVER) ? "Game Over  " + roundNum.toString() + "  Best:" + _highScore.toString() : "Score: " + roundNum.toString() + "  Best:" + _highScore.toString();
+        var label = "Score: " + roundNum.toString() + "  Best:" + _highScore.toString();
         Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
         var half = _boardSize / 2;
@@ -242,6 +242,10 @@ class SimonView extends WatchUi.View {
         var cursorRow = _cursor / 2;
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(_boardLeft + cursorCol * half + 1, _boardTop + cursorRow * half + 1, half - 2, half - 2);
+
+        if (_state == STATE_GAME_OVER) {
+            Card.score(dc, "Game Over", Card.LOSE, roundNum, _highScore);
+        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -252,7 +256,7 @@ class SimonView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var roundNum = _sequence.size() - 1;
-        var label = (_state == STATE_GAME_OVER) ? "Game Over  " + roundNum.toString() + "  Best:" + _highScore.toString() : "Score: " + roundNum.toString() + "  Best:" + _highScore.toString();
+        var label = "Score: " + roundNum.toString() + "  Best:" + _highScore.toString();
         dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
 
         var half = _boardSize / 2;
@@ -278,6 +282,10 @@ class SimonView extends WatchUi.View {
         var cursorRow = _cursor / 2;
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(_boardLeft + cursorCol * half + 1, _boardTop + cursorRow * half + 1, half - 2, half - 2);
+
+        if (_state == STATE_GAME_OVER) {
+            Card.score(dc, "Game Over", Card.LOSE, roundNum, _highScore);
+        }
     }
 
 }

@@ -215,12 +215,15 @@ class BalanceBallView extends WatchUi.View {
         Xmas.draw(dc, :wreath, _centerX - _boundaryRadius, _centerY - _boundaryRadius, _boundaryRadius * 2, _boundaryRadius * 2);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = _fallen
-            ? "Fell! " + formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs)
-            : formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs);
+        var label = formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs);
         Gfx.plate(dc, _centerX, dc.getHeight() / 12, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
         Gfx.orb(dc, _ballX, _ballY, _ballRadius, _fallen ? 0xFF0000 : 0x00AAFF, 0xAAFFFF, 0x0055AA);
+
+        if (_fallen) {
+            var top = _elapsedMs > 0 && _elapsedMs >= _highScoreMs;
+            Card.draw(dc, "Fell!", Card.LOSE, "Time  " + formatSeconds(_elapsedMs), top ? "NEW HI-SCORE!" : "Best  " + formatSeconds(_highScoreMs));
+        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -233,14 +236,17 @@ class BalanceBallView extends WatchUi.View {
         dc.drawCircle(_centerX, _centerY, _boundaryRadius);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = _fallen
-            ? "Fell! " + formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs)
-            : formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs);
+        var label = formatSeconds(_elapsedMs) + "  Best:" + formatSeconds(_highScoreMs);
         dc.drawText(_centerX, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
 
         var ballColor = _fallen ? Graphics.COLOR_RED : Graphics.COLOR_BLUE;
         dc.setColor(ballColor, ballColor);
         dc.fillCircle(_ballX, _ballY, _ballRadius);
+
+        if (_fallen) {
+            var top = _elapsedMs > 0 && _elapsedMs >= _highScoreMs;
+            Card.draw(dc, "Fell!", Card.LOSE, "Time  " + formatSeconds(_elapsedMs), top ? "NEW HI-SCORE!" : "Best  " + formatSeconds(_highScoreMs));
+        }
     }
 
 }

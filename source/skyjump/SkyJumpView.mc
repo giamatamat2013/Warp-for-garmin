@@ -184,7 +184,7 @@ class SkyJumpView extends WatchUi.View {
         var label = score().toString() + "  Best:" + _highScore.toString();
         Gfx.plate(dc, _width / 2, _height / 12, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
         if (_gameOver) {
-            dc.drawText(_width / 2, _height / 2, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.skyjump_over) as String, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            Card.score(dc, WatchUi.loadResource(Rez.Strings.skyjump_over) as String, Card.LOSE, score(), _highScore);
         }
     }
 
@@ -217,7 +217,7 @@ class SkyJumpView extends WatchUi.View {
         var label = score().toString() + "  Best:" + _highScore.toString();
         dc.drawText(_width / 2, 2, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
         if (_gameOver) {
-            dc.drawText(_width / 2, _height / 2, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.skyjump_over) as String, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            Card.score(dc, WatchUi.loadResource(Rez.Strings.skyjump_over) as String, Card.LOSE, score(), _highScore);
         }
     }
 

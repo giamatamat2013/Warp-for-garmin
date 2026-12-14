@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extraGames :extendedCode)
-class GravityFlipDelegate extends WatchUi.BehaviorDelegate {
+class GravityFlipDelegate extends GameInput {
 
     private var _view as GravityFlipView;
 
     function initialize(view as GravityFlipView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

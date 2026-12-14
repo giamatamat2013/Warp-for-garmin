@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class SlidePuzzleDelegate extends WatchUi.BehaviorDelegate {
+class SlidePuzzleDelegate extends GameInput {
 
     private var _view as SlidePuzzleView;
 
     function initialize(view as SlidePuzzleView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extendedCode)
-class PongDelegate extends WatchUi.BehaviorDelegate {
+class PongDelegate extends GameInput {
 
     private var _view as PongView;
 
     function initialize(view as PongView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

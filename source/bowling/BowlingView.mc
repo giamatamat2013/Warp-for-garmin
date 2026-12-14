@@ -788,8 +788,7 @@ class BowlingView extends WatchUi.View {
 
         var headerY = _height / 14;
         if (_gameOver) {
-            drawPlate(dc, headerY, Graphics.FONT_XTINY, "Game Over", Graphics.COLOR_WHITE);
-            drawPlate(dc, _height / 2, Graphics.FONT_MEDIUM, "Score " + _finalScore.toString(), Graphics.COLOR_YELLOW);
+            Card.draw(dc, "Game Over", Card.WIN, "Score  " + _finalScore, null);
         } else {
             drawPlate(dc, headerY, Graphics.FONT_XTINY, "Frame " + _frame.toString() + "  Score " + computeScore(_rolls, true).toString(), Graphics.COLOR_WHITE);
         }
@@ -881,7 +880,7 @@ class BowlingView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
-            dc.drawText(_width / 2, 2, Graphics.FONT_TINY, "Game Over! Score: " + _finalScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            Card.draw(dc, "Game Over", Card.WIN, "Score  " + _finalScore, null);
         } else {
             var scoreSoFar = computeScore(_rolls, true);
             dc.drawText(_width / 2, 2, Graphics.FONT_TINY, "Frame " + _frame.toString() + "  Score: " + scoreSoFar.toString(), Graphics.TEXT_JUSTIFY_CENTER);

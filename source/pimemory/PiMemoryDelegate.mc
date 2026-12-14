@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extendedCode)
-class PiMemoryDelegate extends WatchUi.BehaviorDelegate {
+class PiMemoryDelegate extends GameInput {
 
     private var _view as PiMemoryView;
 
     function initialize(view as PiMemoryView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

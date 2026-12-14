@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class ConnectFourDelegate extends WatchUi.BehaviorDelegate {
+class ConnectFourDelegate extends GameInput {
 
     private var _view as ConnectFourView;
 
     function initialize(view as ConnectFourView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

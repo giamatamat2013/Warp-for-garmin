@@ -4,6 +4,7 @@ import Toybox.Lang;
 // Draws a vertical stack of centered text lines around cy. Each line takes its
 // height from its own font, so lines in different sizes never overlap on any
 // screen (fixed y offsets did, on larger watches).
+(:bigGames :extendedCode)
 module TextStack {
 
     function draw(dc as Graphics.Dc, cx as Number, cy as Number, texts as Array<String>, fonts as Array, gap as Number) as Void {

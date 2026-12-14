@@ -312,6 +312,11 @@ class ColorClashView extends WatchUi.View {
         if (first + VISIBLE < _mine.size()) {
             dc.drawText(left + w * VISIBLE + 8, y + h / 2, Graphics.FONT_XTINY, ">", center);
         }
+
+        var winner = _winner;
+        if (winner != null) {
+            Card.draw(dc, winner, winner.equals("You win!") ? Card.WIN : Card.LOSE, null, null);
+        }
     }
 
 }

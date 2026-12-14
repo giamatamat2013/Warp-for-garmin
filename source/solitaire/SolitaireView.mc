@@ -268,11 +268,7 @@ class SolitaireView extends WatchUi.View {
         }
 
         if (_won) {
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-            dc.fillRoundedRectangle(_width / 8, _height * 2 / 5, _width * 3 / 4, _height / 4, 8);
-            dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height * 21 / 40, ["You won!", "Wins: " + HighScores.get(WINS_KEY)],
-                [Graphics.FONT_SMALL, Graphics.FONT_XTINY], 2);
+            Card.draw(dc, "You won!", Card.WIN, "Wins: " + HighScores.get(WINS_KEY), null);
         }
     }
 

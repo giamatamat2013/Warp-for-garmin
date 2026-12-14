@@ -311,6 +311,14 @@ class ConnectFourView extends WatchUi.View {
         dc.drawRoundedRectangle(_boardLeft + _cursorCol * _cellSize, _boardTop, _cellSize, _cellSize * ROWS, 4);
         dc.setPenWidth(1);
         Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
+
+        if (_winner == PLAYER) {
+            Card.draw(dc, "You Win!", Card.WIN, null, null);
+        } else if (_winner == AI) {
+            Card.draw(dc, "AI Wins", Card.LOSE, null, null);
+        } else if (_draw) {
+            Card.draw(dc, "Draw", Card.EVEN, null, null);
+        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -359,6 +367,14 @@ class ConnectFourView extends WatchUi.View {
                 col++;
             }
             row++;
+        }
+
+        if (_winner == PLAYER) {
+            Card.draw(dc, "You Win!", Card.WIN, null, null);
+        } else if (_winner == AI) {
+            Card.draw(dc, "AI Wins", Card.LOSE, null, null);
+        } else if (_draw) {
+            Card.draw(dc, "Draw", Card.EVEN, null, null);
         }
     }
 

@@ -354,7 +354,7 @@ class TiltMazeView extends WatchUi.View {
 
         // Level Won overlay
         if (_levelWon) {
-            Gfx.plate(dc, _width / 2, _height / 2, Graphics.FONT_SMALL, "Level Complete!", Graphics.COLOR_YELLOW);
+            Card.draw(dc, "Level Complete!", Card.WIN, "Level " + _level, null);
         }
     }
 
@@ -421,8 +421,7 @@ class TiltMazeView extends WatchUi.View {
 
         // Level Won overlay
         if (_levelWon) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(_width / 2, _height / 2 - 10, Graphics.FONT_SMALL, "Level Complete!", Graphics.TEXT_JUSTIFY_CENTER);
+            Card.draw(dc, "Level Complete!", Card.WIN, "Level " + _level, null);
         }
     }
 

@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class WhackDelegate extends WatchUi.BehaviorDelegate {
+class WhackDelegate extends GameInput {
 
     private var _view as WhackView;
 
     function initialize(view as WhackView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

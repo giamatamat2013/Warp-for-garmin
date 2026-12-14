@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class BubblePopDelegate extends WatchUi.BehaviorDelegate {
+class BubblePopDelegate extends GameInput {
 
     private var _view as BubblePopView;
 
     function initialize(view as BubblePopView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

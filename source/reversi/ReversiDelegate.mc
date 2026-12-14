@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class ReversiDelegate extends WatchUi.BehaviorDelegate {
+class ReversiDelegate extends GameInput {
 
     private var _view as ReversiView;
 
     function initialize(view as ReversiView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

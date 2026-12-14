@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class RoadHopDelegate extends WatchUi.BehaviorDelegate {
+class RoadHopDelegate extends GameInput {
 
     private var _view as RoadHopView;
 
     function initialize(view as RoadHopView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

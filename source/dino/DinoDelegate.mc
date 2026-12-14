@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extendedCode)
-class DinoDelegate extends WatchUi.BehaviorDelegate {
+class DinoDelegate extends GameInput {
 
     private var _view as DinoView;
 
     function initialize(view as DinoView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

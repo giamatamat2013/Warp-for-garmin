@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class PoolDelegate extends WatchUi.BehaviorDelegate {
+class PoolDelegate extends GameInput {
 
     private var _view as PoolView;
 
     function initialize(view as PoolView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

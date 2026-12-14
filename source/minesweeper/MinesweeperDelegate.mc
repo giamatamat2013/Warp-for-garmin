@@ -3,7 +3,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class MinesweeperDelegate extends WatchUi.BehaviorDelegate {
+class MinesweeperDelegate extends GameInput {
 
     private const FLAG_HOLD_MS = 500;
 
@@ -11,7 +11,7 @@ class MinesweeperDelegate extends WatchUi.BehaviorDelegate {
     private var _enterDownMs as Number = 0;
 
     function initialize(view as MinesweeperView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

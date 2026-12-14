@@ -322,7 +322,7 @@ class Game2048View extends WatchUi.View {
         var span = _cellSize * _gridSize + _cellGap * (_gridSize + 1);
         Gfx.tile(dc, (_width - span) / 2 - 2, _boardTop - 2, span + 4, span + 4, 0x555555, 0xAAAAAA, 0x000000);
 
-        var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
+        var label = "Score: " + _score.toString() + "  Best:" + _highScore.toString();
         if (!_gameOver) {
             label += _sideways ? "  L/R" : "  U/D";
         }
@@ -345,6 +345,10 @@ class Game2048View extends WatchUi.View {
                 }
             }
         }
+
+        if (_gameOver) {
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
+        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -354,7 +358,7 @@ class Game2048View extends WatchUi.View {
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var label = _gameOver ? "Game Over  " + _score.toString() + "  Best:" + _highScore.toString() : "Score: " + _score.toString() + "  Best:" + _highScore.toString();
+        var label = "Score: " + _score.toString() + "  Best:" + _highScore.toString();
         if (!_gameOver) {
             label += _sideways ? "  L/R" : "  U/D";
         }
@@ -372,6 +376,10 @@ class Game2048View extends WatchUi.View {
                     dc.drawText(x + _cellSize / 2, y + _cellSize / 2 - 8, Graphics.FONT_TINY, v.toString(), Graphics.TEXT_JUSTIFY_CENTER);
                 }
             }
+        }
+
+        if (_gameOver) {
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 

@@ -247,8 +247,7 @@ class WhackView extends WatchUi.View {
         dc.setPenWidth(1);
 
         if (!_roundActive) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, [_survival ? "Game Over" : "Time's Up!", "Score: " + _score.toString(), "Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_TINY], 6);
+            Card.score(dc, _survival ? "Game Over" : "Time\'s Up!", Card.LOSE, _score, _highScore);
         }
     }
 
@@ -287,8 +286,7 @@ class WhackView extends WatchUi.View {
         dc.drawCircle(cursorX, cursorY, holeRadius + 2);
 
         if (!_roundActive) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, [_survival ? "Game Over" : "Time's Up!", "Score: " + _score.toString(), "Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_TINY], 6);
+            Card.score(dc, _survival ? "Game Over" : "Time\'s Up!", Card.LOSE, _score, _highScore);
         }
     }
 

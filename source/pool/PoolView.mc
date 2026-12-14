@@ -454,6 +454,10 @@ class PoolView extends WatchUi.View {
             var hint = isCpuTurn() ? "..." : "SHOOT";
             dc.drawText(cx, by, Graphics.FONT_XTINY, _message.equals("") ? hint : _message, center);
         }
+
+        if (_phase == OVER) {
+            Card.draw(dc, _message, _message.equals("Watch wins") ? Card.LOSE : Card.WIN, null, null);
+        }
     }
 
 }

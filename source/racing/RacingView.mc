@@ -391,8 +391,7 @@ class RacingView extends WatchUi.View {
         drawCar(dc, cx + prel * roadHalf * pu, depthY(pu), pu, 0xDD2222, 0xEE4444, 0x551111, true);
 
         if (_gameOver) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, ["Crashed!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, "Crashed!", Card.LOSE, _score, _highScore);
             return;
         }
         hudText(dc, cx, _height * 0.03, Graphics.FONT_MEDIUM, _score.toString(), Graphics.TEXT_JUSTIFY_CENTER);
@@ -431,7 +430,7 @@ class RacingView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (_gameOver) {
-            TextStack.draw(dc, _width / 2, _height / 2, ["Crashed!", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, "Crashed!", Card.LOSE, _score, _highScore);
         } else {
             dc.drawText(_width / 2, 2, Graphics.FONT_TINY, _score.toString() + "  Best:" + _highScore.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         }

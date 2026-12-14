@@ -3,7 +3,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class DrawDelegate extends WatchUi.BehaviorDelegate {
+class DrawDelegate extends GameInput {
 
     private const HOLD_MS = 500;
 
@@ -11,7 +11,7 @@ class DrawDelegate extends WatchUi.BehaviorDelegate {
     private var _enterDownMs as Number = 0;
 
     function initialize(view as DrawView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

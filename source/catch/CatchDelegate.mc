@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extraGames :extendedCode)
-class CatchDelegate extends WatchUi.BehaviorDelegate {
+class CatchDelegate extends GameInput {
 
     private var _view as CatchView;
 
     function initialize(view as CatchView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

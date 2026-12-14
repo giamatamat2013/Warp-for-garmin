@@ -150,6 +150,11 @@ class PiMemoryView extends WatchUi.View {
         // Button cursor.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(keyX(_cursor) + 1, keyY(_cursor) + 1, _cellW - 2, _cellH - 2, 6);
+
+        if (_over) {
+            var perfect = _count >= _digits.length();
+            Card.score(dc, perfect ? "Perfect!" : "Game Over", perfect ? Card.WIN : Card.LOSE, _count, _highScore);
+        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -190,6 +195,11 @@ class PiMemoryView extends WatchUi.View {
         // Button cursor.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(keyX(_cursor) + 1, keyY(_cursor) + 1, _cellW - 2, _cellH - 2, 6);
+
+        if (_over) {
+            var perfect = _count >= _digits.length();
+            Card.score(dc, perfect ? "Perfect!" : "Game Over", perfect ? Card.WIN : Card.LOSE, _count, _highScore);
+        }
     }
 
 }

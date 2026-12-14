@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:heavyGames :extendedCode)
-class InvadersDelegate extends WatchUi.BehaviorDelegate {
+class InvadersDelegate extends GameInput {
 
     private var _view as InvadersView;
 
     function initialize(view as InvadersView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

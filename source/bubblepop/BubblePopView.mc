@@ -457,8 +457,7 @@ class BubblePopView extends WatchUi.View {
         Gfx.orb(dc, _shooterX + _cell * 2, _shooterY, radius * 3 / 4, COLORS[_next], 0xFFFFFF, 0x555555);
 
         if (_gameOver) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Best " + _highScore.toString(), "Enter: new game"], [Graphics.FONT_SMALL, Graphics.FONT_XTINY, Graphics.FONT_XTINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 

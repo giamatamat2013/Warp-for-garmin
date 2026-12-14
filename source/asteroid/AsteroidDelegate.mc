@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extendedCode)
-class AsteroidDelegate extends WatchUi.BehaviorDelegate {
+class AsteroidDelegate extends GameInput {
 
     private var _view as AsteroidView;
 
     function initialize(view as AsteroidView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

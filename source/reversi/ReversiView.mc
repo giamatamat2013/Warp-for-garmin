@@ -356,6 +356,10 @@ class ReversiView extends WatchUi.View {
         // Button cursor: a yellow frame around the selected square.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(_boardLeft + (_cursor % SIZE) * _cellSize + 1, _boardTop + (_cursor / SIZE) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
+
+        if (_gameOver) {
+            Card.draw(dc, label, playerCount > aiCount ? Card.WIN : (aiCount > playerCount ? Card.LOSE : Card.EVEN), "You " + playerCount + "  AI " + aiCount, null);
+        }
     }
 
 }

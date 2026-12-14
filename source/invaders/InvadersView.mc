@@ -466,8 +466,7 @@ class InvadersView extends WatchUi.View {
 
         // Game Over overlay
         if (_gameOver) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 
@@ -553,8 +552,7 @@ class InvadersView extends WatchUi.View {
 
         // Game Over overlay
         if (_gameOver) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 

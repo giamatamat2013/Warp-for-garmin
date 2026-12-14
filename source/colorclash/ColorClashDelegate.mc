@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class ColorClashDelegate extends WatchUi.BehaviorDelegate {
+class ColorClashDelegate extends GameInput {
 
     private var _view as ColorClashView;
 
     function initialize(view as ColorClashView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

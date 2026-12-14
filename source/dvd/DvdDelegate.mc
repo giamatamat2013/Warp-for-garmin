@@ -2,19 +2,18 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extraGames :extendedCode)
-class DvdDelegate extends WatchUi.BehaviorDelegate {
+class DvdDelegate extends GameInput {
 
     private var _view as DvdView;
 
     function initialize(view as DvdView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 
-    // ENTER or a tap pauses / resumes.
+    // ENTER or a tap opens the shared pause card, like Back.
     function onSelect() as Boolean {
-        _view.togglePause();
-        return true;
+        return GameInput.onBack();
     }
 
     function onMenu() as Boolean {

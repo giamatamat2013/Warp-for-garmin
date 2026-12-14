@@ -2,7 +2,7 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:gyroGames :extendedCode)
-class BalanceBallDelegate extends WatchUi.BehaviorDelegate {
+class BalanceBallDelegate extends GameInput {
 
     private const NUDGE = 60.0;
     private var _view as BalanceBallView;
@@ -11,7 +11,7 @@ class BalanceBallDelegate extends WatchUi.BehaviorDelegate {
     private var _horizontal as Boolean = false;
 
     function initialize(view as BalanceBallView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

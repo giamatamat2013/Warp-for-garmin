@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class TicTacToeDelegate extends WatchUi.BehaviorDelegate {
+class TicTacToeDelegate extends GameInput {
 
     private var _view as TicTacToeView;
 
     function initialize(view as TicTacToeView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

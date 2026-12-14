@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extraGames :extendedCode)
-class SkyJumpDelegate extends WatchUi.BehaviorDelegate {
+class SkyJumpDelegate extends GameInput {
 
     private var _view as SkyJumpView;
 
     function initialize(view as SkyJumpView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

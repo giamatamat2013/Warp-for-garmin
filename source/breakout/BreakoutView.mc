@@ -254,9 +254,7 @@ class BreakoutView extends WatchUi.View {
         Gfx.orb(dc, _ballX.toNumber(), _ballY.toNumber(), BALL_RADIUS, 0xFFFF55, 0xFFFFFF, 0xAAAA00);
 
         if (_gameOver || _won) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            var msg = _won ? "You Win!" : "Game Over";
-            TextStack.draw(dc, _width / 2, _height / 2, [msg, "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, _won ? "You Win!" : "Game Over", _won ? Card.WIN : Card.LOSE, _score, _highScore);
         }
     }
 
@@ -291,9 +289,7 @@ class BreakoutView extends WatchUi.View {
         dc.fillCircle(_ballX.toNumber(), _ballY.toNumber(), BALL_RADIUS);
 
         if (_gameOver || _won) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            var msg = _won ? "You Win!" : "Game Over";
-            TextStack.draw(dc, _width / 2, _height / 2, [msg, "Score: " + _score.toString() + "  Best: " + _highScore.toString()], [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.score(dc, _won ? "You Win!" : "Game Over", _won ? Card.WIN : Card.LOSE, _score, _highScore);
         }
     }
 

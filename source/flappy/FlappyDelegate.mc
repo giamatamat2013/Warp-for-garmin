@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:extendedCode)
-class FlappyDelegate extends WatchUi.BehaviorDelegate {
+class FlappyDelegate extends GameInput {
 
     private var _view as FlappyView;
 
     function initialize(view as FlappyView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

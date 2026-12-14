@@ -353,13 +353,6 @@ class MinesweeperView extends WatchUi.View {
         Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
 
         var label = "Hold a cell to flag";
-        if (_gameOver) {
-            if (_won) {
-                label = "Cleared! Time: " + (_elapsedMs / 1000).toString() + "s";
-            } else {
-                label = "Boom! Game Over";
-            }
-        }
         Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, label, Graphics.COLOR_WHITE);
 
         var n = _gridSize;
@@ -376,6 +369,10 @@ class MinesweeperView extends WatchUi.View {
         // Button cursor: a yellow frame around the selected cell.
         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(_boardLeft + (_cursor % n) * _cellSize + 1, _boardTop + (_cursor / n) * _cellSize + 1, _cellSize - 2, _cellSize - 2);
+
+        if (_gameOver) {
+            Card.draw(dc, _won ? "Cleared!" : "Boom!", _won ? Card.WIN : Card.LOSE, _won ? "Time  " + _elapsedMs / 1000 + "s" : "Game Over", null);
+        }
     }
 
     // A red pennant on a pole, with a base, drawn inside the cell at (x, y).

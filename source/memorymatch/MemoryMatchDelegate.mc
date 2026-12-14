@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class MemoryMatchDelegate extends WatchUi.BehaviorDelegate {
+class MemoryMatchDelegate extends GameInput {
 
     private var _view as MemoryMatchView;
 
     function initialize(view as MemoryMatchView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

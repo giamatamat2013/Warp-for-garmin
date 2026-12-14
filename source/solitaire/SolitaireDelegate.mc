@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class SolitaireDelegate extends WatchUi.BehaviorDelegate {
+class SolitaireDelegate extends GameInput {
 
     private var _view as SolitaireView;
 
     function initialize(view as SolitaireView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

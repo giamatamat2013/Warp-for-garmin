@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class TetrisDelegate extends WatchUi.BehaviorDelegate {
+class TetrisDelegate extends GameInput {
 
     private var _view as TetrisView;
 
     function initialize(view as TetrisView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

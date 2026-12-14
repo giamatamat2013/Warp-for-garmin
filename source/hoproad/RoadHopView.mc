@@ -284,8 +284,7 @@ class RoadHopView extends WatchUi.View {
             "Lv " + _level.toString() + " " + modeLabel, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
 
         if (_gameOver) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2, ["Game Over", "Best " + _highScore.toString() + "  Enter: again"], [Graphics.FONT_SMALL, Graphics.FONT_XTINY], 6);
+            Card.score(dc, "Game Over", Card.LOSE, _score, _highScore);
         }
     }
 

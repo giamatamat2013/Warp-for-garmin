@@ -2,7 +2,7 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:gyroGames :extendedCode)
-class TiltMazeDelegate extends WatchUi.BehaviorDelegate {
+class TiltMazeDelegate extends GameInput {
 
     private var _view as TiltMazeView;
     // Button-only watches (no LEFT/RIGHT keys): START switches UP/DOWN
@@ -10,7 +10,7 @@ class TiltMazeDelegate extends WatchUi.BehaviorDelegate {
     private var _horizontal as Boolean = false;
 
     function initialize(view as TiltMazeView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

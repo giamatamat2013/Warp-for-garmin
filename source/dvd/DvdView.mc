@@ -39,7 +39,6 @@ class DvdView extends WatchUi.View {
     private var _corners as Number = 0;
     private var _best as Number = 0;
     private var _flash as Number = 0;
-    private var _paused as Boolean = false;
 
     private var _timer as Timer.Timer?;
 
@@ -81,18 +80,12 @@ class DvdView extends WatchUi.View {
     }
 
     function onTimerTick() as Void {
-        if (!_paused) {
-            step();
-        }
+        step();
         WatchUi.requestUpdate();
     }
 
     function setSpeedMultiplier(multiplier as Float) as Void {
         _speedMultiplier = multiplier;
-    }
-
-    function togglePause() as Void {
-        _paused = !_paused;
     }
 
     function resetGame() as Void {
@@ -173,10 +166,6 @@ class DvdView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var title = flashing ? "CORNER!" : "Corners " + _corners + "  Best " + _best;
         Gfx.plate(dc, _width / 2, (_minY / 2).toNumber(), Graphics.FONT_XTINY, title, flashing ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE);
-        if (_paused) {
-            dc.drawText(_width / 2, ((_minY + _maxY) / 2).toNumber(), Graphics.FONT_SMALL, "Paused",
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        }
     }
 
     // Original flat drawing for the low-memory watches.
@@ -199,10 +188,6 @@ class DvdView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var title = flashing ? "CORNER!" : "Corners " + _corners + "  Best " + _best;
         dc.drawText(_width / 2, (_minY - 24).toNumber(), Graphics.FONT_XTINY, title, Graphics.TEXT_JUSTIFY_CENTER);
-        if (_paused) {
-            dc.drawText(_width / 2, ((_minY + _maxY) / 2).toNumber(), Graphics.FONT_SMALL, "Paused",
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        }
     }
 
 }

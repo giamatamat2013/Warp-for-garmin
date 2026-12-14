@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:mediumGames :extendedCode)
-class SnakeDelegate extends WatchUi.BehaviorDelegate {
+class SnakeDelegate extends GameInput {
 
     private var _view as SnakeView;
 
     function initialize(view as SnakeView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 

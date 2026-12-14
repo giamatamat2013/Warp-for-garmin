@@ -168,12 +168,7 @@ class LightsOutView extends WatchUi.View {
         }
 
         if (_won) {
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-            dc.fillRoundedRectangle(_width / 6, _height / 3, _width * 2 / 3, _height / 3, 10);
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2,
-                ["Solved in " + _moves.toString() + " moves", "Tap for a new board"],
-                [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.draw(dc, "Solved!", Card.WIN, _moves + " moves", "Tap: new board");
         }
     }
 
@@ -215,12 +210,7 @@ class LightsOutView extends WatchUi.View {
         }
 
         if (_won) {
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-            dc.fillRoundedRectangle(_width / 6, _height / 3, _width * 2 / 3, _height / 3, 10);
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            TextStack.draw(dc, _width / 2, _height / 2,
-                ["Solved in " + _moves.toString() + " moves", "Tap for a new board"],
-                [Graphics.FONT_SMALL, Graphics.FONT_TINY], 6);
+            Card.draw(dc, "Solved!", Card.WIN, _moves + " moves", "Tap: new board");
         }
     }
 

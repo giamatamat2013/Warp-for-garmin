@@ -2,12 +2,12 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 (:bigGames :extendedCode)
-class ChessDelegate extends WatchUi.BehaviorDelegate {
+class ChessDelegate extends GameInput {
 
     private var _view as ChessView;
 
     function initialize(view as ChessView) {
-        BehaviorDelegate.initialize();
+        GameInput.initialize(view);
         _view = view;
     }
 
@@ -32,7 +32,7 @@ class ChessDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onBack() as Boolean {
-        return _view.cancelSelection();
+        return _view.cancelSelection() || GameInput.onBack();
     }
 
     function onMenu() as Boolean {
