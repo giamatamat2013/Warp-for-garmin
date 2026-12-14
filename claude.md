@@ -1,5 +1,13 @@
 # Project Instructions
 
+## Save RAM, always
+
+- Every change must use as little RAM as possible on the weak watches (below API 5.1, where all code sits in the heap), without changing how the app looks or works.
+- Put heavy new features or games in a memory tier (`(:bigGames)`, `(:mediumGames)`, `(:heavyGames)`, `(:richGfx)`) so the weak watches don't pay for them, and mark them `:extendedCode`.
+- Reuse the shared code (`Gfx`, `TextStack`, `GameMenu`, `Cards`, `HighScores`) instead of writing new helpers; don't add a class where a function will do (each class costs about 130 bytes of fixed overhead).
+- Measured, no gain: `-O 3z` (67 bytes, and it breaks the fr55 build); merging identical string literals (the compiler already does it); one shared forwarding delegate instead of one per game (+313 bytes on instinct2s, the `has` forwarders cost more than the removed classes).
+- After each change, compare `--build-stats 0` on `fr55`, `instinct2s` and `vivoactive` against the previous numbers.
+
 ## Adding Games
 
 When adding a new game to the main menu:
