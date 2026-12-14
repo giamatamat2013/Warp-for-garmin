@@ -41,30 +41,31 @@ Current default discovery order:
 10. Whack-a-Mole
 11. Color Clash
 12. Racing
-13. Gravity Flip
-14. Asteroid Dodge
-15. Road Hop
-16. Bowling
-17. Connect Four
-18. DVD Bounce
-19. Tetris
-20. 2048
-21. Minesweeper
-22. Flappy Bird
-23. Dino Runner
-24. Sky Jump
-25. Catch
-26. Tilt Maze
-27. 15 Puzzle
-28. Lights Out
-29. Pong
-30. Snake
-31. Simon
-32. Balance Ball
-33. Reversi
-34. Checkers
-35. Chess
-36. Tic-Tac-Toe
+13. Tennis
+14. Gravity Flip
+15. Asteroid Dodge
+16. Road Hop
+17. Bowling
+18. Connect Four
+19. DVD Bounce
+20. Tetris
+21. 2048
+22. Minesweeper
+23. Flappy Bird
+24. Dino Runner
+25. Sky Jump
+26. Catch
+27. Tilt Maze
+28. 15 Puzzle
+29. Lights Out
+30. Pong
+31. Snake
+32. Simon
+33. Balance Ball
+34. Reversi
+35. Checkers
+36. Chess
+37. Tic-Tac-Toe
 
 If the new game is more appealing to a new user than an existing entry, adjust the priorities of the affected games so the order remains intentional.
 

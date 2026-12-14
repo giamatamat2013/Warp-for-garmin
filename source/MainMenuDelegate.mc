@@ -145,6 +145,9 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_colorclash) {
             var view = new ColorClashView();
             WatchUi.pushView(view, new ColorClashDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_tennis) {
+            var view = new TennisView();
+            WatchUi.pushView(view, new TennisDelegate(view), WatchUi.SLIDE_LEFT);
         } else if (id == :item_reversi) {
             var view = new ReversiView();
             WatchUi.pushView(view, new ReversiDelegate(view), WatchUi.SLIDE_LEFT);

@@ -36,6 +36,7 @@ module GameIcons {
         "c8L6cCL6cNL6CCD7",  // whack
         "r2:>FrG:>FQ;4@N3KCCC5",  // colorclash
         "Q;3?N4GC:93CK93C:L3CKL3",  // racing
+        "c??:LFFPPCN94",  // tennis
         "R35N4R3KN4R>>88L8<8ILM<MI",  // gravityflip
         "C:84CL<6P4CC;PCMJP",  // asteroid
         "CCL5R28<6RF8<6R4B>6RHB<6",  // hoproad

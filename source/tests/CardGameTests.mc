@@ -21,3 +21,24 @@ function shuffleKeepsEveryCard(logger as Test.Logger) as Boolean {
     }
     return true;
 }
+
+(:test :bigGames)
+function tennisScoring(logger as Test.Logger) as Boolean {
+    var view = new TennisView();
+    for (var i = 0; i < 3; i++) {
+        view.point(0);
+        view.point(1);
+    }
+    Test.assertEqual(view.scoreText(), "Deuce");
+    view.point(1);
+    Test.assertEqual(view.scoreText(), "Advantage CPU");
+    view.point(0);
+    view.point(1);
+    view.point(1);
+    Test.assertEqual(view.scoreText(), "0 - 0"); // game to the watch
+    for (var i = 0; i < 8; i++) {
+        view.point(1);
+    }
+    Test.assert(view.isGameOver()); // three games win the match
+    return true;
+}
