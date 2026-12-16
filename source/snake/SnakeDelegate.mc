@@ -8,6 +8,7 @@ class SnakeDelegate extends GameInput {
 
     function initialize(view as SnakeView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -38,7 +39,7 @@ class SnakeDelegate extends GameInput {
         } else if (key == WatchUi.KEY_RIGHT) {
             _view.setDirection(3);
         } else {
-            return false;
+            return GameInput.onKey(keyEvent);
         }
         return true;
     }

@@ -8,6 +8,7 @@ class AsteroidDelegate extends GameInput {
 
     function initialize(view as AsteroidView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -23,7 +24,7 @@ class AsteroidDelegate extends GameInput {
             _view.moveShip(0.0); // Restarts if game over
             return true;
         }
-        return false;
+        return GameInput.onKey(keyEvent);
     }
 
     function onDrag(dragEvent as WatchUi.DragEvent) as Boolean {

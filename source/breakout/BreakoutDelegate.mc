@@ -8,6 +8,7 @@ class BreakoutDelegate extends GameInput {
 
     function initialize(view as BreakoutView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -23,7 +24,7 @@ class BreakoutDelegate extends GameInput {
             _view.setBoostActive(true);
             return true;
         }
-        return false;
+        return GameInput.onKey(keyEvent);
     }
 
     function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {

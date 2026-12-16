@@ -8,6 +8,7 @@ class TennisDelegate extends GameInput {
 
     function initialize(view as TennisView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -20,7 +21,7 @@ class TennisDelegate extends GameInput {
         } else if (key == WatchUi.KEY_ENTER || key == WatchUi.KEY_START) {
             _view.action();
         } else {
-            return false;
+            return GameInput.onKey(keyEvent);
         }
         return true;
     }

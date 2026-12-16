@@ -8,6 +8,7 @@ class CatchDelegate extends GameInput {
 
     function initialize(view as CatchView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -39,7 +40,7 @@ class CatchDelegate extends GameInput {
             _view.restartIfOver();
             return true;
         }
-        return false;
+        return GameInput.onKey(keyEvent);
     }
 
 }

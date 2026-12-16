@@ -8,6 +8,7 @@ class InvadersDelegate extends GameInput {
 
     function initialize(view as InvadersView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -23,7 +24,7 @@ class InvadersDelegate extends GameInput {
             _view.fireBullet();
             return true;
         }
-        return false;
+        return GameInput.onKey(keyEvent);
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {

@@ -8,6 +8,7 @@ class TetrisDelegate extends GameInput {
 
     function initialize(view as TetrisView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -43,7 +44,7 @@ class TetrisDelegate extends GameInput {
         } else if (key == WatchUi.KEY_DOWN) {
             _view.hardDrop();
         } else {
-            return false;
+            return GameInput.onKey(keyEvent);
         }
         return true;
     }

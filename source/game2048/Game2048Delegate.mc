@@ -8,6 +8,7 @@ class Game2048Delegate extends GameInput {
 
     function initialize(view as Game2048View) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -32,7 +33,7 @@ class Game2048Delegate extends GameInput {
         } else if (key == WatchUi.KEY_ENTER) {
             _view.toggleSideways();
         } else {
-            return false;
+            return GameInput.onKey(keyEvent);
         }
         return true;
     }

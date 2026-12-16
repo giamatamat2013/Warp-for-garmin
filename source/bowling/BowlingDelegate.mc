@@ -9,6 +9,7 @@ class BowlingDelegate extends GameInput {
 
     function initialize(view as BowlingView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -78,7 +79,7 @@ class BowlingDelegate extends GameInput {
         } else if (key == WatchUi.KEY_ENTER) {
             _view.buttonEnter();
         } else {
-            return false;
+            return GameInput.onKey(keyEvent);
         }
         return true;
     }

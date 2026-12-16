@@ -12,6 +12,7 @@ class DrawDelegate extends GameInput {
 
     function initialize(view as DrawView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -44,7 +45,7 @@ class DrawDelegate extends GameInput {
             _view.undoLast();
             return true;
         }
-        return false;
+        return GameInput.onSwipe(swipeEvent);
     }
 
     // Buttons: UP/DOWN/LEFT/RIGHT move the crosshair. A short ENTER puts the pen
@@ -62,7 +63,7 @@ class DrawDelegate extends GameInput {
         } else if (key == WatchUi.KEY_ENTER) {
             _enterDownMs = System.getTimer();
         } else {
-            return false;
+            return GameInput.onKey(keyEvent);
         }
         return true;
     }

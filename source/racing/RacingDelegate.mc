@@ -8,6 +8,7 @@ class RacingDelegate extends GameInput {
 
     function initialize(view as RacingView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -30,7 +31,7 @@ class RacingDelegate extends GameInput {
         } else if (key == WatchUi.KEY_RIGHT || key == WatchUi.KEY_DOWN) {
             _view.moveLane(1);
         } else {
-            return false;
+            return GameInput.onKey(keyEvent);
         }
         return true;
     }

@@ -8,6 +8,7 @@ class PongDelegate extends GameInput {
 
     function initialize(view as PongView) {
         GameInput.initialize(view);
+        _swipes = true;
         _view = view;
     }
 
@@ -23,7 +24,7 @@ class PongDelegate extends GameInput {
             _view.setBoostActive(true);
             return true;
         }
-        return false;
+        return GameInput.onKey(keyEvent);
     }
 
     function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
@@ -60,7 +61,7 @@ class PongDelegate extends GameInput {
             _view.movePlayer(20);
             return true;
         }
-        return false;
+        return GameInput.onSwipe(swipeEvent);
     }
 
     function onMenu() as Boolean {
