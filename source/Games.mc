@@ -52,14 +52,14 @@ module Games {
     (:noExtraGames)
     const HAS_EXTRA_GAMES = false;
 
-    const IDS = [:item_draw, :item_breakout, :item_bubblepop, :item_pool, :item_solitaire, :item_memorymatch, :item_pimemory, :item_invaders, :item_blackjack, :item_whack, :item_colorclash,
+    const IDS = [:item_draw, :item_breakout, :item_bubblepop, :item_pool, :item_solitaire, :item_memorymatch, :item_pimemory, :item_invaders, :item_blackjack, :item_whack, :item_fishing, :item_colorclash,
         :item_racing, :item_tennis, :item_gravityflip, :item_asteroid, :item_hoproad, :item_bowling, :item_connect4,
         :item_dvd, :item_tetris, :item_2048, :item_minesweeper, :item_flappy, :item_dino, :item_skyjump,
         :item_catch, :item_tiltmaze, :item_slidepuzzle, :item_lightsout, :item_pong, :item_snake, :item_simon,
         :item_balanceball, :item_reversi, :item_checkers, :item_chess, :item_tictactoe];
 
     // Stable storage keys for recent-play tracking; never rename.
-    const KEYS = ["draw", "breakout", "bubblepop", "pool", "solitaire", "memorymatch", "pimemory", "invaders", "blackjack", "whack", "colorclash",
+    const KEYS = ["draw", "breakout", "bubblepop", "pool", "solitaire", "memorymatch", "pimemory", "invaders", "blackjack", "whack", "fishing", "colorclash",
         "racing", "tennis", "gravityflip", "asteroid", "hoproad", "bowling", "connect4",
         "dvd", "tetris", "2048", "minesweeper", "flappy", "dino", "skyjump",
         "catch", "tiltmaze", "slidepuzzle", "lightsout", "pong", "snake", "simon",
@@ -67,7 +67,7 @@ module Games {
 
     function labels() as Array<ResourceId> {
         return [Rez.Strings.game_draw, Rez.Strings.game_breakout, Rez.Strings.game_bubblepop, Rez.Strings.game_pool, Rez.Strings.game_solitaire, Rez.Strings.game_memorymatch, Rez.Strings.game_pimemory,
-            Rez.Strings.game_invaders, Rez.Strings.game_blackjack, Rez.Strings.game_whack, Rez.Strings.game_colorclash, Rez.Strings.game_racing, Rez.Strings.game_tennis,
+            Rez.Strings.game_invaders, Rez.Strings.game_blackjack, Rez.Strings.game_whack, Rez.Strings.game_fishing, Rez.Strings.game_colorclash, Rez.Strings.game_racing, Rez.Strings.game_tennis,
             Rez.Strings.game_gravityflip, Rez.Strings.game_asteroid, Rez.Strings.game_hoproad, Rez.Strings.game_bowling,
             Rez.Strings.game_connect4, Rez.Strings.game_dvd, Rez.Strings.game_tetris, Rez.Strings.game_2048,
             Rez.Strings.game_minesweeper, Rez.Strings.game_flappy,

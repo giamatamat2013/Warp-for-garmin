@@ -34,6 +34,7 @@ module GameIcons {
         "Q86D=3L=6;3LG6I3R8C43RHC43KC>;2CF;2WQ;L?42RAI33",  // invaders
         "r48@JQA4BJ3KP4J;OAJGEA",  // blackjack
         "c8L6cCL6cNL6CCD7",  // whack
+        "LC2CBP4:HCBLHCNP3LHSCSMKC?G1W",  // fishing
         "r2:>FrG:>FQ;4@N3KCCC5",  // colorclash
         "Q;3?N4GC:93CK93C:L3CKL3",  // racing
         "c??:LFFPPCN94",  // tennis

@@ -20,7 +20,7 @@ class CustomMainMenuView extends WatchUi.View {
         :item_pool, :item_solitaire, :item_blackjack, :item_colorclash, :item_tennis];
     // Kept in sync with the (:mediumGames) annotation - see Games.HAS_MEDIUM_GAMES.
     private const MEDIUM_GAMES = [:item_2048, :item_snake, :item_tictactoe, :item_simon, :item_tetris,
-        :item_memorymatch, :item_whack, :item_connect4, :item_slidepuzzle];
+        :item_memorymatch, :item_whack, :item_connect4, :item_slidepuzzle, :item_fishing];
     // Kept in sync with the (:gyroGames) annotation - see Games.HAS_GYRO_GAMES.
     private const GYRO_GAMES = [:item_tiltmaze, :item_balanceball];
     // Kept in sync with the (:extraGames) annotation - see Games.HAS_EXTRA_GAMES.

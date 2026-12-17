@@ -214,6 +214,9 @@ class CustomMainMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id == :item_slidepuzzle) {
             var view = new SlidePuzzleView();
             WatchUi.pushView(view, new SlidePuzzleDelegate(view), WatchUi.SLIDE_LEFT);
+        } else if (id == :item_fishing) {
+            var view = new FishingView();
+            WatchUi.pushView(view, new FishingDelegate(view), WatchUi.SLIDE_LEFT);
         } else {
             return false;
         }
