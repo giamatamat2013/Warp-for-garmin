@@ -227,9 +227,65 @@ class BreakoutView extends WatchUi.View {
         return true;
     }
 
+    // Perspective amount from the 3D setting: 0 = flat, 0.45 = strong.
+    private var _depth as Float = 0.08;
+
+    (:richGfx)
+    function setDepth(depth as Float) as Void {
+        _depth = depth;
+    }
+
+    // Board point to screen, seen from behind the paddle: the far end shrinks by _depth (same idea as Tennis).
+    (:richGfx)
+    private function proj(x as Float, y as Float) as [Numeric, Numeric] {
+        var k = _depth;
+        var d = (y - _boardTop) / _boardSize;
+        var cx = _boardLeft + _boardSize / 2.0;
+        return [(cx + (x - cx) * (1 - k + k * d)).toNumber(),
+            (_boardTop + _boardSize * (k / 4 + (1 - k / 4) * d * (1 - k * 2 / 3 + k * 2 / 3 * d))).toNumber()];
+    }
+
+    // A raised block: lit top face plus a darker front face under it.
+    (:richGfx)
+    private function block(dc as Dc, x0 as Float, y0 as Float, x1 as Float, y1 as Float, color as Number) as Void {
+        if (_depth == 0.0) {
+            Gfx.tile(dc, x0.toNumber(), y0.toNumber(), (x1 - x0).toNumber(), (y1 - y0).toNumber(), color, 0xFFFFFF, 0x555555);
+            return;
+        }
+        var a = proj(x0, y0);
+        var b = proj(x1, y0);
+        var c = proj(x1, y1);
+        var e = proj(x0, y1);
+        var t = (c[0] - e[0]) / 12 + 1;
+        dc.setColor((color >> 1) & 0x7F7F7F, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([e, c, [c[0], c[1] + t], [e[0], e[1] + t]]);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([a, b, c, e]);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(a[0], a[1], b[0], b[1]);
+    }
+
     (:richGfx)
     function onUpdate(dc as Dc) as Void {
         Gfx.bg(dc, Graphics.COLOR_BLACK, 0x000055);
+        if (dc has :setAntiAlias) {
+            dc.setAntiAlias(true);
+        }
+        var l = _boardLeft.toFloat();
+        var rt = (_boardLeft + _boardSize).toFloat();
+        var tp = _boardTop.toFloat();
+        var bt = (_boardTop + _boardSize).toFloat();
+        // Floor with lane lines running into the distance (none in 2D).
+        if (_depth > 0.0) {
+            dc.setColor(0x000033, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon([proj(l, tp), proj(rt, tp), proj(rt, bt), proj(l, bt)]);
+            dc.setColor(0x0055AA, Graphics.COLOR_TRANSPARENT);
+            for (var i = 0; i <= COLS; i++) {
+                var p = proj(l + i * _brickW, tp);
+                var q = proj(l + i * _brickW, bt);
+                dc.drawLine(p[0], p[1], q[0], q[1]);
+            }
+        }
         Gfx.plate(dc, _width / 2, _boardTop / 2, Graphics.FONT_XTINY, "Score:" + _score.toString() + " Lives:" + _lives.toString() + " Best:" + _highScore.toString(), Graphics.COLOR_WHITE);
 
         var colors = [Graphics.COLOR_RED, Graphics.COLOR_ORANGE, Graphics.COLOR_YELLOW, Graphics.COLOR_GREEN, Graphics.COLOR_BLUE] as Array<Number>;
@@ -239,7 +295,7 @@ class BreakoutView extends WatchUi.View {
             while (c < COLS) {
                 if (_bricks[r][c]) {
                     var color = Xmas.on() ? [0xFF0000, 0x00AA00, 0xFFAA00][r % 3] : colors[r % colors.size()];
-                    Gfx.tile(dc, _boardLeft + c * _brickW + 1, _boardTop + r * _brickH + 1, _brickW - 2, _brickH - 2, color, 0xFFFFFF, 0x555555);
+                    block(dc, l + c * _brickW + 1, tp + r * _brickH + 1, l + (c + 1) * _brickW - 1, tp + (r + 1) * _brickH - 2, color);
                 }
                 c++;
             }
@@ -248,10 +304,19 @@ class BreakoutView extends WatchUi.View {
 
         var paddleY = _boardTop + _boardSize - PADDLE_HEIGHT - 2;
         if (!Xmas.draw(dc, :cane, _paddleX, paddleY, _paddleWidth, PADDLE_HEIGHT)) {
-            Gfx.tile(dc, _paddleX.toNumber(), paddleY, _paddleWidth, PADDLE_HEIGHT, 0x55AAFF, 0xFFFFFF, 0x0055AA);
+            block(dc, _paddleX, paddleY.toFloat(), _paddleX + _paddleWidth, (paddleY + PADDLE_HEIGHT).toFloat(), 0x55AAFF);
         }
 
-        Gfx.orb(dc, _ballX.toNumber(), _ballY.toNumber(), BALL_RADIUS, 0xFFFF55, 0xFFFFFF, 0xAAAA00);
+        // Ball: shrinks with distance, with a shadow on the floor under it.
+        if (_depth == 0.0) {
+            Gfx.orb(dc, _ballX.toNumber(), _ballY.toNumber(), BALL_RADIUS, 0xFFFF55, 0xFFFFFF, 0xAAAA00);
+        } else {
+            var b = proj(_ballX, _ballY);
+            var br = (BALL_RADIUS * (1 - _depth + 2 * _depth * (_ballY - tp) / _boardSize)).toNumber() + 1;
+            dc.setColor(0x000011, Graphics.COLOR_TRANSPARENT);
+            dc.fillEllipse(b[0], b[1] + br, br, br / 2 + 1);
+            Gfx.orb(dc, b[0], b[1] - br / 2, br, 0xFFFF55, 0xFFFFFF, 0xAAAA00);
+        }
 
         if (_gameOver || _won) {
             Card.score(dc, _won ? "You Win!" : "Game Over", _won ? Card.WIN : Card.LOSE, _score, _highScore);

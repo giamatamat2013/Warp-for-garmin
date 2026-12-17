@@ -9,6 +9,7 @@ class SlidePuzzleDelegate extends GameInput {
     function initialize(view as SlidePuzzleView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "slidepuzzle", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -37,8 +38,12 @@ class SlidePuzzleDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_3x3, Rez.Strings.board_size_4x4, Rez.Strings.board_size_5x5], [3, 4, 5]]]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_3x3, Rez.Strings.board_size_4x4, Rez.Strings.board_size_5x5], [3, 4, 5]]];
     }
 
 }

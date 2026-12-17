@@ -13,6 +13,7 @@ class BalanceBallDelegate extends GameInput {
     function initialize(view as BalanceBallView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "balanceball", settings());
     }
 
     // Tilt drives normal play; these keys are a fallback for devices or
@@ -36,8 +37,12 @@ class BalanceBallDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.level(Rez.Strings.menu_label_difficulty, :setLevel, [[0.95, 0.35], [0.90, 0.45], [0.85, 0.55], [0.75, 0.7], [0.65, 0.85]])]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.level(Rez.Strings.menu_label_difficulty, :setLevel, [[0.95, 0.35], [0.90, 0.45], [0.85, 0.55], [0.75, 0.7], [0.65, 0.85]])];
     }
 
 }

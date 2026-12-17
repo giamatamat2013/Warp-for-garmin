@@ -10,6 +10,7 @@ class TennisDelegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "tennis", settings());
     }
 
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
@@ -39,8 +40,12 @@ class TennisDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [[0.01, 40], [0.013, 35], [0.016, 32], [0.021, 28], [0.028, 25]]), GameMenu.speed(GameMenu.STANDARD_SPEEDS)]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [[0.01, 40], [0.013, 35], [0.016, 32], [0.021, 28], [0.028, 25]]), GameMenu.speed(GameMenu.STANDARD_SPEEDS)];
     }
 
 }

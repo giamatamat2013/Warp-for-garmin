@@ -9,6 +9,7 @@ class DvdDelegate extends GameInput {
     function initialize(view as DvdView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "dvd", settings());
     }
 
     // ENTER or a tap opens the shared pause card, like Back.
@@ -17,8 +18,12 @@ class DvdDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.speed([0.5, 0.75, 1.0, 1.5, 2.0])]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.speed([0.5, 0.75, 1.0, 1.5, 2.0])];
     }
 
 }

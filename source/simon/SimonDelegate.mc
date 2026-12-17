@@ -9,6 +9,7 @@ class SimonDelegate extends GameInput {
     function initialize(view as SimonView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "simon", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -37,8 +38,12 @@ class SimonDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [[1, 3], [1, 1], [1, 0], [2, 0], [3, 0]]), GameMenu.speed([0.6, 0.8, 1.0, 1.4, 1.9])]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [[1, 3], [1, 1], [1, 0], [2, 0], [3, 0]]), GameMenu.speed([0.6, 0.8, 1.0, 1.4, 1.9])];
     }
 
 }

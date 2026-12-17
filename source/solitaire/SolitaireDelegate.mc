@@ -9,6 +9,7 @@ class SolitaireDelegate extends GameInput {
     function initialize(view as SolitaireView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "solitaire", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -33,8 +34,12 @@ class SolitaireDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.openOptions(_view, [Rez.Strings.menu_label_mode, :setDrawCount, [Rez.Strings.mode_draw1, Rez.Strings.mode_draw3], [1, 3]], true);
+        GameMenu.openOptions(_view, settings()[0], true);
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_mode, :setDrawCount, [Rez.Strings.mode_draw1, Rez.Strings.mode_draw3], [1, 3]]];
     }
 
 }

@@ -9,6 +9,7 @@ class ConnectFourDelegate extends GameInput {
     function initialize(view as ConnectFourView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "connect4", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -33,8 +34,12 @@ class ConnectFourDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.openOptions(_view, [Rez.Strings.menu_label_difficulty, :setDifficulty, [Rez.Strings.menu_label_easy, Rez.Strings.menu_label_normal, Rez.Strings.menu_label_hard], [0, 1, 2]], true);
+        GameMenu.openOptions(_view, settings()[0], true);
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_difficulty, :setDifficulty, [Rez.Strings.menu_label_easy, Rez.Strings.menu_label_normal, Rez.Strings.menu_label_hard], [0, 1, 2]]];
     }
 
 }

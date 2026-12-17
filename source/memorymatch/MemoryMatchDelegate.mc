@@ -9,6 +9,7 @@ class MemoryMatchDelegate extends GameInput {
     function initialize(view as MemoryMatchView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "memorymatch", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -37,8 +38,12 @@ class MemoryMatchDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.openOptions(_view, GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [4, 6, 8, 10, 12]), true);
+        GameMenu.openOptions(_view, settings()[0], true);
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [4, 6, 8, 10, 12])];
     }
 
 }

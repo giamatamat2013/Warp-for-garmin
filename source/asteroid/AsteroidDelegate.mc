@@ -10,6 +10,7 @@ class AsteroidDelegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "asteroid", settings());
     }
 
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
@@ -46,8 +47,12 @@ class AsteroidDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.speed(GameMenu.STANDARD_SPEEDS)]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.speed(GameMenu.STANDARD_SPEEDS)];
     }
 
 }

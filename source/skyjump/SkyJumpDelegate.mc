@@ -9,6 +9,7 @@ class SkyJumpDelegate extends GameInput {
     function initialize(view as SkyJumpView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "skyjump", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -37,8 +38,12 @@ class SkyJumpDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [0.7, 0.85, 1.0, 1.2, 1.4])]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [0.7, 0.85, 1.0, 1.2, 1.4])];
     }
 
 }

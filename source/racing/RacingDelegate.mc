@@ -10,6 +10,7 @@ class RacingDelegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "racing", settings());
     }
 
     function onSwipe(swipeEvent as WatchUi.SwipeEvent) as Boolean {

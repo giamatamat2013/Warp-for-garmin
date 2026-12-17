@@ -13,6 +13,7 @@ class MinesweeperDelegate extends GameInput {
     function initialize(view as MinesweeperView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "minesweeper", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -61,8 +62,12 @@ class MinesweeperDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_8x8, Rez.Strings.board_size_10x10, Rez.Strings.board_size_12x12], [8, 10, 12]]]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_8x8, Rez.Strings.board_size_10x10, Rez.Strings.board_size_12x12], [8, 10, 12]]];
     }
 
 }

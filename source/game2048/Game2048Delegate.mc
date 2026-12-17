@@ -10,6 +10,7 @@ class Game2048Delegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "game2048", settings());
     }
 
     function onSwipe(swipeEvent as WatchUi.SwipeEvent) as Boolean {
@@ -39,8 +40,12 @@ class Game2048Delegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.openOptions(_view, [Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_5x5, Rez.Strings.board_size_4x4, Rez.Strings.board_size_3x3], [5, 4, 3], [3, 8, 4]], true);
+        GameMenu.openOptions(_view, settings()[0], true);
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_5x5, Rez.Strings.board_size_4x4, Rez.Strings.board_size_3x3], [5, 4, 3], [3, 8, 4]]];
     }
 
 }

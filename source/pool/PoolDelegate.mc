@@ -9,6 +9,7 @@ class PoolDelegate extends GameInput {
     function initialize(view as PoolView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "pool", settings());
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
@@ -33,8 +34,12 @@ class PoolDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.openOptions(_view, [Rez.Strings.menu_label_mode, :setPlayers, [Rez.Strings.mode_vs_watch, Rez.Strings.mode_two_players], [1, 2]], true);
+        GameMenu.openOptions(_view, settings()[0], true);
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_mode, :setPlayers, [Rez.Strings.mode_vs_watch, Rez.Strings.mode_two_players], [1, 2]]];
     }
 
 }

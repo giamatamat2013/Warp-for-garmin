@@ -10,6 +10,7 @@ class TetrisDelegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "tetris", settings());
     }
 
     function onSwipe(swipeEvent as WatchUi.SwipeEvent) as Boolean {
@@ -50,8 +51,12 @@ class TetrisDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_7, Rez.Strings.board_size_9, Rez.Strings.board_size_11, Rez.Strings.board_size_13], [7, 9, 11, 13], [5, 16, 9]], GameMenu.speed(GameMenu.STANDARD_SPEEDS)]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_7, Rez.Strings.board_size_9, Rez.Strings.board_size_11, Rez.Strings.board_size_13], [7, 9, 11, 13], [5, 16, 9]], GameMenu.speed(GameMenu.STANDARD_SPEEDS)];
     }
 
 }

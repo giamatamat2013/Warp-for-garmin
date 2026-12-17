@@ -10,6 +10,7 @@ class SnakeDelegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "snake", settings());
     }
 
     function onSwipe(swipeEvent as WatchUi.SwipeEvent) as Boolean {
@@ -45,8 +46,12 @@ class SnakeDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_16x16, Rez.Strings.board_size_14x14, Rez.Strings.board_size_12x12, Rez.Strings.board_size_10x10, Rez.Strings.board_size_8x8], [16, 14, 12, 10, 8], [6, 24, 12]], GameMenu.speed([0.4, 0.55, 0.7, 0.9, 1.1]), [Rez.Strings.menu_label_mode, :setWrap, [Rez.Strings.mode_classic, Rez.Strings.mode_no_walls], [false, true]]]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_board_size, :setBoardSize, [Rez.Strings.board_size_16x16, Rez.Strings.board_size_14x14, Rez.Strings.board_size_12x12, Rez.Strings.board_size_10x10, Rez.Strings.board_size_8x8], [16, 14, 12, 10, 8], [6, 24, 12]], GameMenu.speed([0.4, 0.55, 0.7, 0.9, 1.1]), [Rez.Strings.menu_label_mode, :setWrap, [Rez.Strings.mode_classic, Rez.Strings.mode_no_walls], [false, true]]];
     }
 
 }

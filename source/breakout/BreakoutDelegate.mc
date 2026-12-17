@@ -10,6 +10,7 @@ class BreakoutDelegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "breakout", settings());
     }
 
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
@@ -55,8 +56,17 @@ class BreakoutDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [1.6, 1.3, 1.0, 0.75, 0.55]), GameMenu.speed(GameMenu.STANDARD_SPEEDS)]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        var settings = [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [1.6, 1.3, 1.0, 0.75, 0.55]), GameMenu.speed(GameMenu.STANDARD_SPEEDS)];
+        // setDepth exists only in the 3D (richGfx) build.
+        if (_view has :setDepth) {
+            settings.add(GameMenu.depth());
+        }
+        return settings;
     }
 
 }

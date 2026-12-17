@@ -9,6 +9,7 @@ class GravityFlipDelegate extends GameInput {
     function initialize(view as GravityFlipView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "gravityflip", settings());
     }
 
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
@@ -26,8 +27,12 @@ class GravityFlipDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.speed(GameMenu.STANDARD_SPEEDS)]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.speed(GameMenu.STANDARD_SPEEDS)];
     }
 
 }

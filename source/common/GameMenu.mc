@@ -1,5 +1,6 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
+import Toybox.Timer;
 
 // One shared settings menu for every game. It replaces a menu resource plus a
 // delegate class per game and submenu, which cost ~25KB of app memory and kept
@@ -17,6 +18,44 @@ module GameMenu {
     };
 
     const IDS = [:i0, :i1, :i2, :i3, :i4, :i5, :i6, :i7];
+
+    // Saved choices: stored as "cfg_<game><setting index>" = the chosen value.
+    var _game as String = "";
+    var _slot as Number = 0;
+    var _view as Object?;
+    var _settings as Array<Array>?;
+    var _setter as Method?;
+    var _timer as Timer.Timer?;
+
+    // Called from a game delegate's initialize: re-applies the saved choices
+    // just after the view is laid out (some setters need the screen size).
+    function restore(view as Object, game as String, settings as Array<Array>) as Void {
+        _game = game;
+        _slot = 0;
+        _view = view;
+        _settings = settings;
+        _timer = new Timer.Timer();
+        _timer.start(new Lang.Method(GameMenu, :applySaved), 50, false);
+    }
+
+    function applySaved() as Void {
+        var settings = _settings as Array<Array>;
+        for (var i = 0; i < settings.size(); i++) {
+            var v = HighScores.load("cfg_" + _game + i);
+            if (v != null) {
+                (_view as Object).method(settings[i][1] as Symbol).invoke(v);
+            }
+        }
+        _settings = null;
+        _timer = null;
+        WatchUi.requestUpdate();
+    }
+
+    function saveCustom(value as Number) as Void {
+        HighScores.save("cfg_" + _game + _slot, value);
+        (_setter as Method).invoke(value);
+        _setter = null;
+    }
 
     // Main menu: one entry per setting (each opens its options), then Reset.
     function open(view as Object, settings as Array<Array>) as Void {
@@ -85,6 +124,7 @@ module GameMenu {
         var i = IDS.indexOf(id);
         if (settings != null) {
             if (i >= 0 && i < settings.size()) {
+                _slot = i;
                 openOptions(view, settings[i], false);
             } else {
                 (view as Resettable).resetGame();
@@ -96,11 +136,13 @@ module GameMenu {
         var values = s[3] as Array;
         var setter = view.method(s[1] as Symbol);
         if (i >= 0 && i < values.size()) {
+            HighScores.save("cfg_" + _game + _slot, values[i]);
             setter.invoke(values[i]);
         } else if (s.size() > 4 && i == values.size()) {
             var k = s[4] as Array<Number>;
+            _setter = setter;
             var keypad = new NumberKeypadView(WatchUi.loadResource(s[0] as ResourceId) as String, k[0], k[1], k[2]);
-            WatchUi.pushView(keypad, new NumberKeypadDelegate(keypad, setter as Method(value as Number) as Void), WatchUi.SLIDE_UP);
+            WatchUi.pushView(keypad, new NumberKeypadDelegate(keypad, new Lang.Method(GameMenu, :saveCustom) as Method(value as Number) as Void), WatchUi.SLIDE_UP);
         } else {
             (view as Resettable).resetGame();
         }
@@ -114,6 +156,13 @@ module GameMenu {
     }
 
     const STANDARD_SPEEDS = [0.6, 0.8, 1.0, 1.3, 1.6];
+
+    // How much perspective a 3D-drawn game uses; calls the view's setDepth(0.0 = flat .. 0.45 = strong).
+    function depth() as Array {
+        return [Rez.Strings.menu_label_depth, :setDepth, [
+            Rez.Strings.menu_label_depth_off, Rez.Strings.menu_label_depth_light,
+            Rez.Strings.menu_label_depth_medium, Rez.Strings.menu_label_depth_strong], [0.0, 0.08, 0.2, 0.45]];
+    }
 
     // Five options labelled Very Easy .. Very Hard.
     function level(title as ResourceId, setter as Symbol, values as Array) as Array {

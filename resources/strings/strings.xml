@@ -59,6 +59,12 @@
     <string id="menu_label_hard">Hard</string>
     <string id="menu_label_very_hard">Very Hard</string>
 
+    <string id="menu_label_depth">3D</string>
+    <string id="menu_label_depth_off">Off (2D)</string>
+    <string id="menu_label_depth_light">Light</string>
+    <string id="menu_label_depth_medium">Medium</string>
+    <string id="menu_label_depth_strong">Strong</string>
+
     <string id="menu_label_speed">Speed</string>
     <string id="menu_label_speed_very_slow">Very Slow</string>
     <string id="menu_label_speed_slow">Slow</string>

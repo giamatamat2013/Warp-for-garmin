@@ -12,6 +12,7 @@ class TiltMazeDelegate extends GameInput {
     function initialize(view as TiltMazeView) {
         GameInput.initialize(view);
         _view = view;
+        GameMenu.restore(view, "tiltmaze", settings());
     }
 
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
@@ -36,8 +37,12 @@ class TiltMazeDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [[Rez.Strings.menu_label_board_size, :setGridSize, [Rez.Strings.board_size_7x7, Rez.Strings.board_size_9x9, Rez.Strings.board_size_11x11, Rez.Strings.board_size_13x13], [7, 9, 11, 13]]]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [[Rez.Strings.menu_label_board_size, :setGridSize, [Rez.Strings.board_size_7x7, Rez.Strings.board_size_9x9, Rez.Strings.board_size_11x11, Rez.Strings.board_size_13x13], [7, 9, 11, 13]]];
     }
 
 }

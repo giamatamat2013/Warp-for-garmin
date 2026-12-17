@@ -10,6 +10,7 @@ class PongDelegate extends GameInput {
         GameInput.initialize(view);
         _swipes = true;
         _view = view;
+        GameMenu.restore(view, "pong", settings());
     }
 
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
@@ -65,8 +66,12 @@ class PongDelegate extends GameInput {
     }
 
     function onMenu() as Boolean {
-        GameMenu.open(_view, [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [[3.0, 1.5, 16, 0.6], [3.5, 2.2, 9, 0.35], [4.5, 3.0, 4, 0.15], [5.5, 4.5, 2, 0.05], [7.5, 6.0, 1, 0.0]]), GameMenu.speed([0.5, 0.7, 1.0, 1.5, 2.0])]);
+        GameMenu.open(_view, settings());
         return true;
+    }
+
+    private function settings() as Array<Array> {
+        return [GameMenu.level(Rez.Strings.menu_label_difficulty, :setDifficulty, [[3.0, 1.5, 16, 0.6], [3.5, 2.2, 9, 0.35], [4.5, 3.0, 4, 0.15], [5.5, 4.5, 2, 0.05], [7.5, 6.0, 1, 0.0]]), GameMenu.speed([0.5, 0.7, 1.0, 1.5, 2.0])];
     }
 
 }
